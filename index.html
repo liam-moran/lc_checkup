@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liam &amp; Connor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Gill Sans MT comes with Windows/Office and Apple devices; Lato is a close stand-in where it is missing (e.g. Android) -->
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F6F2EA; --card: #FFFDF8; --ink: #22241F; --muted: #6E6A60; --line: #E4DDCF;
+  --liam: #CF5F57; --liam-soft: #FBE6E3; --connor: #2B8F5B; --connor-soft: #E1F3E8;
+  --done: #3A9E6A; --partial: #E2A23B; --missed: #A8323A; --open: #B9B3A6;
+  --accent: #2F3B52; --radius: 14px; --shadow: 0 1px 2px rgba(40,30,10,.06), 0 4px 14px rgba(40,30,10,.05);
+  --serif: 'Gill Sans MT', 'Gill Sans', 'Gill Sans Nova', 'Lato', Calibri, sans-serif; --sans: var(--serif);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #171814; --card: #22231E; --ink: #EDE9DF; --muted: #A39E92; --line: #36372F;
+    --liam: #EC8A82; --liam-soft: #3D2523; --connor: #5DC48D; --connor-soft: #1F3428; --accent: #C9D4EA; --open: #6A675E; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: -.01em; }
+
+/* ---------- top bar & nav */
+.top { position: sticky; top: 0; z-index: 20; background: var(--paper);
+  border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; display: flex; align-items: center; gap: 12px; }
+.brand { font-family: var(--serif); font-size: 22px; font-weight: 600; white-space: nowrap; }
+.brand .l { color: var(--liam); } .brand .c { color: var(--connor); } .brand small { font: 500 12px var(--sans); color: var(--muted); margin-left: 6px; }
+.top .spacer { flex: 1; }
+.saving { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+@media (max-width: 520px) { .brand small { display: none; } .top { gap: 8px; padding-left: 12px; padding-right: 12px; } .who button { padding: 5px 10px; } }
+.who { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+.who button { border: 0; background: none; padding: 5px 12px; border-radius: 99px; font-weight: 600; font-size: 13px; color: var(--muted); }
+.who button.on[data-p=Liam] { background: var(--liam); color: #fff; }
+.who button.on[data-p=Connor] { background: var(--connor); color: #fff; }
+nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; border: 0; background: none; padding: 9px 4px 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav.tabs button span { font-size: 19px; line-height: 1; }
+nav.tabs button.on { color: var(--ink); }
+main { max-width: 1100px; margin: 0 auto; padding: 14px 14px 110px; }
+@media (min-width: 900px) {
+  nav.tabs { position: static; border: 0; background: none; padding: 0; order: 2; flex: 0 0 auto; }
+  nav.tabs button { flex-direction: row; font-size: 14px; padding: 6px 12px; border-radius: 99px; white-space: nowrap; gap: 6px; }
+  nav.tabs button span { font-size: 15px; }
+  nav.tabs button.on { background: var(--card); box-shadow: var(--shadow); }
+  main { padding-bottom: 60px; }
+}
+
+/* ---------- common */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.wrap { flex-wrap: wrap; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 7px 12px; font-weight: 500; font-size: 13.5px; }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+.iconbtn { border: 0; background: none; padding: 6px; border-radius: 8px; color: var(--muted); font-size: 16px; line-height: 1; }
+.iconbtn:hover { background: var(--line); }
+.pdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.pdot.Liam { background: var(--liam); } .pdot.Connor { background: var(--connor); }
+.ptag { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.ptag.Liam { color: var(--liam); } .ptag.Connor { color: var(--connor); }
+.field { display: block; margin-top: 10px; }
+.field > span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+textarea, input[type=text], input[type=url], input[type=search], select {
+  width: 100%; border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 8px 10px; outline: none; resize: none; }
+textarea:focus, input:focus, select:focus { border-color: var(--accent); background: var(--card); }
+textarea { min-height: 40px; overflow: hidden; }
+.empty { text-align: center; padding: 40px 10px; color: var(--muted); }
+.section-title { display: flex; align-items: baseline; gap: 10px; margin: 26px 2px 10px; }
+.section-title h2 { font-size: 22px; }
+.setup { max-width: 520px; margin: 30px auto; display: grid; gap: 10px; }
+.setup p { margin: 0; }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 10px; font-size: 13.5px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; max-width: 90vw; }
+.toast.show { opacity: 1; }
+.loading { padding: 80px 0; text-align: center; color: var(--muted); font-family: var(--serif); font-size: 20px; }
+
+/* ---------- this week */
+.weekbar { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.weekbar h1 { font-size: 24px; flex: 1; text-align: center; }
+.weekbar h1 small { display: block; font: 500 12.5px var(--sans); color: var(--muted); }
+.weekbar .iconbtn { font-size: 22px; padding: 6px 12px; }
+.seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 14px; }
+.seg button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+.seg button.on { background: var(--ink); color: var(--paper); }
+.pair { display: grid; gap: 12px; }
+@media (min-width: 760px) { .pair { grid-template-columns: 1fr 1fr; } }
+.pcard { border-top: 4px solid var(--line); }
+.pcard.Liam { border-top-color: var(--liam); } .pcard.Connor { border-top-color: var(--connor); }
+.pcard header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.pcard header h3 { font-size: 19px; flex: 1; }
+.score { font-size: 13px; font-weight: 600; color: var(--muted); }
+.goal { display: grid; grid-template-columns: 26px 1fr 38px; gap: 8px; align-items: start; margin-top: 8px; }
+.slot { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--paper); border: 1px solid var(--line); margin-top: 6px; color: var(--muted); }
+.stat { width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--open); background: none; font-size: 17px; font-weight: 700; color: var(--open); }
+.stat.done { background: var(--done); border-color: var(--done); color: #fff; }
+.stat.partial { background: var(--partial); border-color: var(--partial); color: #fff; }
+.stat.missed { background: var(--missed); border-color: var(--missed); color: #fff; }
+.review-panel { margin-bottom: 14px; }
+.review-panel summary { cursor: pointer; font-size: 16px; }
+.rperson header { display: flex; align-items: center; gap: 8px; }
+.rperson header b { flex: 1; }
+.rperson .goal { margin-top: 6px; }
+.rtext { padding: 8px 2px; }
+.legend { display: flex; gap: 12px; justify-content: center; font-size: 12px; color: var(--muted); margin-top: 12px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.ph { position: relative; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: var(--line); }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.ph .x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; }
+.addph { width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed var(--open); background: none; color: var(--muted); font-size: 13px; display: grid; place-items: center; text-align: center; }
+.addph b { font-size: 24px; display: block; font-weight: 400; }
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ---------- archive */
+.toolbar { display: grid; gap: 8px; margin-bottom: 6px; }
+.season { margin: 26px 2px 10px; display: flex; align-items: baseline; gap: 10px; }
+.season h2 { font-size: 24px; }
+.wk { margin-bottom: 12px; padding: 0; overflow: hidden; }
+.wk > .head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.wk > .head b { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.theme { font-size: 12px; border-radius: 99px; padding: 2px 9px; font-weight: 500; }
+.theme.Liam { background: var(--liam-soft); color: var(--liam); } .theme.Connor { background: var(--connor-soft); color: var(--connor); }
+.wk .cols { display: grid; }
+@media (min-width: 620px) { .wk .cols.two { grid-template-columns: 1fr 1fr; } .wk .cols.two > .side + .side { border-left: 1px solid var(--line); } }
+.side { padding: 12px 14px; min-width: 0; }
+.side + .side { border-top: 1px solid var(--line); }
+@media (min-width: 620px) { .wk .cols.two > .side + .side { border-top: 0; } }
+.hero { width: 100%; aspect-ratio: 4/3; max-height: 360px; border-radius: 10px; overflow: hidden; background: var(--line); margin: 6px 0 8px; }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.more-ph { display: flex; gap: 6px; margin: -2px 0 8px; }
+.more-ph .ph { width: 56px; height: 56px; }
+.quote { font-family: var(--serif); font-size: 16px; line-height: 1.45; margin: 6px 0; white-space: pre-line; }
+.review { font-size: 13.5px; color: var(--muted); font-style: italic; margin: 4px 0; white-space: pre-line; }
+.links { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.lchip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; text-decoration: none; color: var(--ink); background: var(--paper); }
+.lchip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+details.fact { font-size: 13.5px; margin-top: 6px; }
+details.fact summary { cursor: pointer; color: var(--muted); font-weight: 500; }
+details.fact p { margin: 4px 0 0; }
+.gsum { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+.gdot { width: 9px; height: 9px; border-radius: 3px; background: var(--open); }
+.gdot.done { background: var(--done); } .gdot.partial { background: var(--partial); } .gdot.missed { background: var(--missed); }
+.glist { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+.glist li { display: flex; gap: 6px; padding: 2px 0; }
+.glist li i { font-style: normal; width: 16px; flex: 0 0 16px; text-align: center; }
+.glist li.done i { color: var(--done); } .glist li.partial i { color: var(--partial); } .glist li.missed i { color: var(--missed); }
+.glist li em { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; }
+.grid-ph { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+.grid-ph .cell { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--line); cursor: zoom-in; }
+.grid-ph .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.grid-ph .cell span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px; font-size: 11px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+.grid-ph .cell .pdot { position: absolute; top: 6px; left: 6px; box-shadow: 0 0 0 2px #fff; }
+.songrow { display: grid; grid-template-columns: 74px 12px 1fr auto; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.songrow .d { font-size: 12px; color: var(--muted); }
+.quotes { columns: 1; column-gap: 12px; }
+@media (min-width: 640px) { .quotes { columns: 2; } }
+@media (min-width: 980px) { .quotes { columns: 3; } }
+.quotes .card { break-inside: avoid; margin-bottom: 12px; }
+.quotes .card.hl { outline: 3px solid var(--accent); }
+.bars { display: grid; gap: 14px; }
+.barrow .lab { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); }
+.bar > div { height: 100%; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.kpi b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 600; }
+.kpi span { font-size: 12.5px; color: var(--muted); }
+.otd { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.otd .card { flex: 0 0 240px; padding: 10px; }
+.otd .hero { aspect-ratio: 3/2; margin: 0 0 6px; }
+.otd .quote { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- year review */
+.qblock { margin-bottom: 14px; }
+.qblock h3 { font-size: 18px; margin-bottom: 8px; }
+.ans { border-radius: 12px; padding: 10px; }
+.ans.Liam { background: var(--liam-soft); } .ans.Connor { background: var(--connor-soft); }
+.ans textarea, .ans input { background: var(--card); }
+.ans .ptag { display: block; margin-bottom: 4px; }
+.ans-head { display: flex; align-items: center; margin-bottom: 4px; }
+.ans-head .ptag { flex: 1; margin: 0 !important; }
+.editbtn { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 4px 8px; border-radius: 8px; }
+.editbtn:hover { background: var(--card); color: var(--ink); }
+.editbtn.done { background: var(--ink); color: var(--paper); }
+.addans { width: 100%; border: 1.5px dashed color-mix(in srgb, var(--muted) 45%, transparent); background: none; color: var(--muted); border-radius: 10px; padding: 10px; font-size: 14px; }
+.ans-text { font-size: 16px; margin: 2px 0 6px; }
+.ph.big { width: 140px; height: 140px; }
+.cmp-year { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 18px 0 6px; }
+
+/* ---------- lists */
+.item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.item input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--done); flex: 0 0 20px; }
+.item input[type=text] { border-color: transparent; background: none; padding: 4px 6px; }
+.item.done input[type=text] { text-decoration: line-through; color: var(--muted); }
+.item .cat { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+.del.armed { background: var(--missed); color: #fff; }
+
+/* ---------- lightbox */
+.lb { position: fixed; inset: 0; z-index: 60; background: rgba(10,10,8,.92); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+.lb.show { display: flex; }
+.lb img { max-width: 100%; max-height: 78vh; border-radius: 8px; }
+.lb .cap { color: #eee; max-width: 640px; text-align: center; margin-top: 12px; font-size: 14px; }
+.lb .cap .quote { font-size: 15px; }
+.lb .nav { position: absolute; top: 50%; transform: translateY(-50%); border: 0; background: rgba(255,255,255,.12); color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; }
+.lb .prev { left: 10px; } .lb .next { right: 10px; }
+.lb .close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 12px; border: 0; background: none; color: #fff; font-size: 28px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="l">L</span> &amp; <span class="c">C</span><small>weekly checkup</small></div>
+  <div class="spacer"></div>
+  <nav class="tabs" id="tabs">
+    <button data-v="week"><span>✎</span>This week</button>
+    <button data-v="archive"><span>❖</span>Archive</button>
+    <button data-v="year"><span>★</span>Year review</button>
+    <button data-v="lists"><span>☑</span>Lists</button>
+  </nav>
+  <div class="saving" id="saving"></div>
+  <button class="iconbtn" id="gear" title="Settings" aria-label="Settings">⚙</button>
+  <div class="who" id="who" title="Who is using this device?">
+    <button data-p="Liam">Liam</button><button data-p="Connor">Connor</button>
+  </div>
+</div>
+<main id="view"><div class="loading">Opening the archive…</div></main>
+<div class="toast" id="toast"></div>
+<div class="lb" id="lb"></div>
+
+<script>
+'use strict';
+// ====================================================================== setup
+const PEOPLE = ['Liam', 'Connor'];
+const SLOTS = ['1', '2', '3', 'A', 'B'];
+const STATUSES = ['', 'done', 'partial', 'missed'];
+const GLYPH = { '': '', done: '✓', partial: '◐', missed: '✕' };
+const STATUS_NAME = { '': 'not marked', done: 'done', partial: 'partly', missed: 'missed' };
+const ANNUAL_TEMPLATE = ["Best Picture You've Taken", "Best Thing You've Read", 'Best Moments',
+  'One Reeling in the Years Moment and the song that will back it', 'Song with the Strongest Impact (How)',
+  'Favourite Album (New to You)', 'Worst Habit', 'New Skills', 'Favourite Movie', 'Favourite TV Show'];
+const DEFAULT_LISTS = ['Before 30', 'Aims', 'Goal ideas'];
+
+const S = {
+  data: { Goals: [], Themes: [], Creative: [], Annual: [], Lists: [] },
+  photos: {},
+  me: localStorage.getItem('lc.me') || 'Liam',
+  view: (location.hash || '#week').slice(1),
+  week: null, weekTab: localStorage.getItem('lc.weekTab') || 'goals',
+  arch: { q: '', who: 'all', mode: 'timeline', shown: 14 },
+  year: null, yearMode: 'year', cmpCat: null, extraCats: {},
+  list: DEFAULT_LISTS[0], loadedAt: 0,
+};
+let IX = {};
+
+// ====================================================================== storage: a shared Dropbox folder
+// Paste your Dropbox app key here once (see SETUP.md). It is not a secret: the sign-in uses PKCE.
+const DROPBOX_APP_KEY = '';
+const LOCAL = new URLSearchParams(location.search).has('local'); // ?local = preview with files from ../dropbox, no account
+const TABS = ['Goals', 'Themes', 'Creative', 'Annual', 'Lists'];
+const CFG = {
+  appKey: DROPBOX_APP_KEY || localStorage.getItem('lc.appKey') || '',
+  root: localStorage.getItem('lc.root') || '/LC Checkup',
+};
+const redirectUri = () => location.origin + location.pathname;
+
+class NeedsSetup extends Error { constructor(kind, msg) { super(msg || kind); this.kind = kind; } }
+
+// ---- Dropbox HTTP + sign-in (OAuth 2 PKCE with a refresh token kept on this device)
+const Dbx = {
+  tok: JSON.parse(localStorage.getItem('lc.dbx') || 'null'),
+  saveTok(t) { this.tok = t; t ? localStorage.setItem('lc.dbx', JSON.stringify(t)) : localStorage.removeItem('lc.dbx'); },
+  async startSignIn() {
+    if (!CFG.appKey) throw new NeedsSetup('appkey');
+    const rnd = crypto.getRandomValues(new Uint8Array(48));
+    const verifier = b64url(rnd);
+    const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    localStorage.setItem('lc.pkce', verifier);
+    const q = new URLSearchParams({ client_id: CFG.appKey, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256',
+      token_access_type: 'offline', redirect_uri: redirectUri() });
+    location.href = 'https://www.dropbox.com/oauth2/authorize?' + q;
+  },
+  async finishSignIn() {
+    const q = new URLSearchParams(location.search);
+    if (!q.get('code') && !q.get('error')) return false;
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (q.get('error')) throw new Error('Dropbox sign-in was cancelled.');
+    const body = new URLSearchParams({ code: q.get('code'), grant_type: 'authorization_code', client_id: CFG.appKey,
+      redirect_uri: redirectUri(), code_verifier: localStorage.getItem('lc.pkce') || '' });
+    const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body });
+    const j = await r.json();
+    if (!r.ok) throw new Error('Dropbox sign-in failed: ' + (j.error_description || j.error || r.status));
+    this.saveTok({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 });
+    localStorage.removeItem('lc.pkce');
+    return true;
+  },
+  async token(force) {
+    if (!this.tok) throw new NeedsSetup('signin');
+    if (force || Date.now() > this.tok.exp - 60000) {
+      const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: this.tok.refresh, client_id: CFG.appKey });
+      const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body });
+      if (!r.ok) { this.saveTok(null); throw new NeedsSetup('signin', 'Please sign in to Dropbox again.'); }
+      const j = await r.json();
+      this.saveTok({ access: j.access_token, refresh: this.tok.refresh, exp: Date.now() + j.expires_in * 1000 });
+    }
+    return this.tok.access;
+  },
+  async call(host, route, { json, arg, body } = {}, retried) {
+    const headers = { Authorization: 'Bearer ' + await this.token() };
+    if (arg !== undefined) headers['Dropbox-API-Arg'] = JSON.stringify(arg).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+    let payload = body;
+    if (json !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(json); }
+    else if (body !== undefined) headers['Content-Type'] = 'application/octet-stream';
+    const r = await fetch(`https://${host}.dropboxapi.com/2/${route}`, { method: 'POST', headers, body: payload });
+    if (r.status === 401 && !retried) { await this.token(true); return this.call(host, route, { json, arg, body }, true); }
+    if (r.status === 429 && !retried) { await new Promise(res => setTimeout(res, 1500)); return this.call(host, route, { json, arg, body }, true); }
+    if (!r.ok) {
+      let j = {}; try { j = await r.json(); } catch (e) { /* not json */ }
+      const err = new Error(j.error_summary || ('Dropbox error ' + r.status)); err.status = r.status; err.summary = j.error_summary || ''; throw err;
+    }
+    return r;
+  },
+  rpc(route, json) { return this.call('api', route, { json: json === undefined ? null : json }).then(r => r.json()); },
+};
+function b64url(bytes) { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+
+// ---- the two places data can live: Dropbox, or local files for the preview
+const DropboxBackend = {
+  async whoami() { const a = await Dbx.rpc('users/get_current_account'); return a.name && a.name.display_name; },
+  async findRoot() {
+    try { const m = await Dbx.rpc('files/get_metadata', { path: CFG.root }); if (m['.tag'] === 'folder') return CFG.root; } catch (e) { if (e.status !== 409) throw e; }
+    // Connor's copy of a shared folder may sit somewhere else: look it up by name
+    try {
+      const want = CFG.root.split('/').pop().toLowerCase();
+      const res = await Dbx.rpc('sharing/list_folders', { limit: 100 });
+      const hit = res.entries.find(f => f.name.toLowerCase() === want);
+      if (hit && hit.path_lower) { CFG.root = hit.path_lower; localStorage.setItem('lc.root', CFG.root); return CFG.root; }
+      if (hit) throw new NeedsSetup('folder', 'The shared folder "' + hit.name + '" has not been added to your Dropbox yet. Open the invite in Dropbox and click "Add to Dropbox", then try again.');
+    } catch (e) { if (e instanceof NeedsSetup) throw e; /* no sharing permission: fall through */ }
+    throw new NeedsSetup('folder', 'Could not find the folder "' + CFG.root + '" in your Dropbox.');
+  },
+  async list() {
+    const out = [];
+    let res;
+    try { res = await Dbx.rpc('files/list_folder', { path: CFG.root + '/data' }); }
+    catch (e) { if (e.status === 409) return out; throw e; }
+    for (;;) {
+      res.entries.forEach(f => { if (f['.tag'] === 'file' && f.name.endsWith('.json')) out.push({ name: f.name, rev: f.rev }); });
+      if (!res.has_more) break;
+      res = await Dbx.rpc('files/list_folder/continue', { cursor: res.cursor });
+    }
+    return out;
+  },
+  async read(name, rev) {
+    const r = await Dbx.call('content', 'files/download', { arg: { path: 'rev:' + rev } });
+    return JSON.parse(await r.text());
+  },
+  async write(name, obj, rev) {
+    const mode = rev ? { '.tag': 'update', update: rev } : { '.tag': 'add' };
+    try {
+      const r = await Dbx.call('content', 'files/upload', { arg: { path: CFG.root + '/data/' + name, mode, autorename: false, mute: true, strict_conflict: true },
+        body: new Blob([JSON.stringify(obj)], { type: 'application/octet-stream' }) });
+      return (await r.json()).rev;
+    } catch (e) { if (e.status === 409 && /conflict/.test(e.summary)) { e.conflict = true; } throw e; }
+  },
+  async thumbs(names) {
+    const out = {};
+    for (let i = 0; i < names.length; i += 25) {
+      const part = names.slice(i, i + 25);
+      const r = await Dbx.call('content', 'files/get_thumbnail_batch', { json: { entries: part.map(n => ({ path: CFG.root + '/photos/' + n, format: 'jpeg', size: 'w640h480', mode: 'bestfit' })) } });
+      (await r.json()).entries.forEach((e, k) => { if (e['.tag'] === 'success') out[part[k]] = 'data:image/jpeg;base64,' + e.thumbnail; });
+    }
+    return out;
+  },
+  async full(name) { return (await Dbx.rpc('files/get_temporary_link', { path: CFG.root + '/photos/' + name })).link; },
+  async putPhoto(name, blob) {
+    const r = await Dbx.call('content', 'files/upload', { arg: { path: CFG.root + '/photos/' + name, mode: { '.tag': 'add' }, autorename: true, mute: true }, body: blob });
+    return (await r.json()).name;
+  },
+};
+const LocalBackend = { // preview only: reads ../dropbox/LC Checkup, keeps changes in this browser (localStorage)
+  base: '../dropbox/LC%20Checkup',
+  mock() { return JSON.parse(localStorage.getItem('lc.mock') || '{}'); },
+  async whoami() { return 'Preview'; },
+  async findRoot() { return '(preview)'; },
+  async list() {
+    const html = await (await fetch(this.base + '/data/')).text();
+    const names = [...html.matchAll(/href="([^"]+\.json)"/g)].map(m => decodeURIComponent(m[1]));
+    const m = this.mock();
+    Object.keys(m).forEach(n => { if (!names.includes(n)) names.push(n); });
+    return names.map(n => ({ name: n, rev: (m[n] && m[n].rev) || 'r0' }));
+  },
+  async read(name, rev) {
+    const m = this.mock(); if (m[name]) return m[name].obj;
+    return (await fetch(this.base + '/data/' + encodeURIComponent(name))).json();
+  },
+  async write(name, obj, rev) {
+    const m = this.mock(); const cur = (m[name] && m[name].rev) || 'r0';
+    if (rev !== cur && !(rev == null && !m[name])) { const e = new Error('conflict'); e.conflict = true; throw e; }
+    const next = 'r' + (parseInt(cur.slice(1)) + 1);
+    m[name] = { rev: next, obj }; localStorage.setItem('lc.mock', JSON.stringify(m)); return next;
+  },
+  photos: {},
+  async thumbs(names) { const o = {}; names.forEach(n => o[n] = this.photos[n] || this.base + '/photos/' + encodeURIComponent(n)); return o; },
+  async full(name) { return this.photos[name] || this.base + '/photos/' + encodeURIComponent(name); },
+  async putPhoto(name, blob) { this.photos[name] = URL.createObjectURL(blob); return name; },
+};
+
+// ---- records: one JSON file per season (+ annual.json, lists.json); every record carries u = last-edited time.
+// Saving uploads only if nobody else changed the file since we read it; otherwise we re-read, merge record by
+// record (newest edit wins) and try again — so two people typing at once never wipe each other's work.
+const fileFor = (tab, r) => tab === 'Annual' ? 'annual.json' : tab === 'Lists' ? 'lists.json' : `season-${seasonStart(r.week || todayIso())}.json`;
+function emptyRecs() { const o = {}; TABS.forEach(t => o[t] = {}); return o; }
+function mergeRecs(a, b) {
+  const out = emptyRecs();
+  for (const src of [a, b]) for (const t of TABS) for (const [id, r] of Object.entries((src && src[t]) || {})) {
+    const cur = out[t][id]; if (!cur || (r.u || 0) >= (cur.u || 0)) out[t][id] = r;
+  }
+  return out;
+}
+const Store = {
+  be: LOCAL ? LocalBackend : DropboxBackend,
+  files: {},                                                   // name -> { rev, recs }
+  pending: JSON.parse(localStorage.getItem('lc.pending') || '{}'), // name -> recs not yet uploaded (survives closing the app)
+  timers: {}, busy: {}, again: {}, inflight: 0, lastError: null, onChange: null,
+  persist() { localStorage.setItem('lc.pending', JSON.stringify(this.pending)); },
+  async open() {
+    if (!LOCAL) await this.be.findRoot();
+    const list = await this.be.list();
+    await Promise.all(list.map(async f => { const obj = await this.be.read(f.name, f.rev); this.files[f.name] = { rev: f.rev, recs: mergeRecs(emptyRecs(), obj.records) }; }));
+    Object.keys(this.pending).forEach(n => this.schedule(n, 500));
+    return this.arrays();
+  },
+  arrays() {
+    const out = {}; TABS.forEach(t => out[t] = []);
+    const names = new Set([...Object.keys(this.files), ...Object.keys(this.pending)]);
+    for (const n of names) {
+      const m = mergeRecs(this.files[n] && this.files[n].recs, this.pending[n]);
+      for (const t of TABS) for (const r of Object.values(m[t])) if (!r.deleted) out[t].push(r);
+    }
+    return out;
+  },
+  put(tab, rec, delay) {
+    rec.u = Date.now(); rec.by = S.me;
+    const n = fileFor(tab, rec);
+    const p = this.pending[n] = this.pending[n] || emptyRecs();
+    p[tab][rec.id] = rec; this.persist(); this.schedule(n, delay);
+  },
+  del(tab, rec) { this.put(tab, { id: rec.id, week: rec.week, year: rec.year, deleted: true }, 0); },
+  schedule(n, delay) { clearTimeout(this.timers[n]); this.timers[n] = setTimeout(() => this.flushFile(n), delay == null ? 1200 : delay); setSaving(); },
+  flushAll() { Object.keys(this.pending).forEach(n => { clearTimeout(this.timers[n]); this.flushFile(n); }); },
+  async flushFile(n) {
+    if (this.busy[n]) { this.again[n] = true; return; }
+    if (!this.pending[n]) return;
+    this.busy[n] = true; this.inflight++; setSaving();
+    try {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const sent = JSON.parse(JSON.stringify(this.pending[n]));
+        const f = this.files[n] || { rev: null, recs: emptyRecs() };
+        const merged = mergeRecs(f.recs, sent);
+        try {
+          const rev = await this.be.write(n, { format: 'lc-checkup-1', records: merged }, f.rev);
+          this.files[n] = { rev, recs: merged };
+          const p = this.pending[n];                      // drop what was sent unless it changed meanwhile
+          for (const t of TABS) for (const id of Object.keys(sent[t])) if (p && p[t][id] && p[t][id].u === sent[t][id].u) delete p[t][id];
+          if (p && TABS.every(t => !Object.keys(p[t]).length)) delete this.pending[n];
+          this.persist(); this.lastError = null;
+          if (attempt > 0 && this.onChange) this.onChange();  // we merged in someone else's edits
+          break;
+        } catch (e) {
+          if (!e.conflict) throw e;
+          const latest = (await this.be.list()).find(x => x.name === n);   // someone else saved first: re-read and merge
+          if (latest) this.files[n] = { rev: latest.rev, recs: mergeRecs(emptyRecs(), (await this.be.read(n, latest.rev)).records) };
+        }
+      }
+    } catch (e) {
+      this.lastError = e; toast(e instanceof NeedsSetup ? e.message : 'Not saved yet — will retry. (' + (e.message || e) + ')');
+      clearTimeout(this.timers[n]); this.timers[n] = setTimeout(() => this.flushFile(n), 15000);
+    } finally {
+      this.busy[n] = false; this.inflight--; setSaving();
+      if (this.again[n]) { this.again[n] = false; this.flushFile(n); }
+    }
+  },
+  async refresh() { // pull in the other person's changes
+    let changed = false;
+    for (const f of await this.be.list()) {
+      const mine = this.files[f.name];
+      if ((!mine || mine.rev !== f.rev) && !this.busy[f.name]) {
+        this.files[f.name] = { rev: f.rev, recs: mergeRecs(emptyRecs(), (await this.be.read(f.name, f.rev)).records) }; changed = true;
+      }
+    }
+    return changed;
+  },
+  dirty() { return this.inflight > 0 || Object.keys(this.pending).length > 0; },
+};
+
+// ====================================================================== small helpers
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false || kid === '') continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const $ = s => document.querySelector(s);
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const safeUrl = u => { u = String(u || '').trim(); if (/^www\./i.test(u)) u = 'https://' + u; return /^https?:\/\//i.test(u) ? u : null; };
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fmt = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-IE', Object.assign({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, o || {}));
+const seasonStart = iso => { const y = +iso.slice(0, 4), m = +iso.slice(5, 7); return m >= 11 ? y : y - 1; };
+const seasonLabel = y => `Nov ${y} – Oct ${y + 1}`;
+const order = () => [S.me, PEOPLE.find(p => p !== S.me)];
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function grow(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+function autoTa(attrs) { const ta = h('textarea', Object.assign({ rows: 1 }, attrs)); ta.addEventListener('input', () => grow(ta)); requestAnimationFrame(() => grow(ta)); return ta; }
+
+// ====================================================================== data + indexes
+function reindex() {
+  const g = {}, th = {}, cr = {}, weeks = new Set();
+  for (const r of S.data.Goals) { g[r.week + '|' + r.person + '|' + r.slot] = r; weeks.add(r.week); (g[r.week + '|' + r.person] = g[r.week + '|' + r.person] || []).push(r); }
+  for (const r of S.data.Themes) { th[r.week + '|' + r.person] = r; weeks.add(r.week); }
+  for (const r of S.data.Creative) { (cr[r.week + '|' + r.person] = cr[r.week + '|' + r.person] || []).push(r); weeks.add(r.week); }
+  for (const k in cr) cr[k].sort((a, b) => a.id.localeCompare(b.id));
+  const sorted = [...weeks].filter(Boolean).sort();
+  // continue the weekly rhythm up to next week, so a new week is always ready
+  const horizon = addDays(todayIso(), 6);
+  const nav = sorted.filter(w => w <= horizon); // far-future rows stay in the archive, not in the week stepper
+  let last = nav[nav.length - 1] || todayIso();
+  while (last <= addDays(todayIso(), 0)) { last = addDays(last, 7); if (last <= addDays(todayIso(), 6)) nav.push(last); else break; }
+  IX = { g, th, cr, weeks: sorted, nav: [...new Set(nav)].sort() };
+}
+function goalsOf(week, person) { return IX.g[week + '|' + person] || []; }
+function themeOf(week, person) {
+  const exact = IX.th[week + '|' + person]; if (exact) return { text: exact.theme, own: true };
+  const i = IX.weeks.indexOf(week);
+  for (let j = (i < 0 ? IX.weeks.length : i) - 1, n = 0; j >= 0 && n < 5; j--, n++) {
+    const t = IX.th[IX.weeks[j] + '|' + person]; if (t && t.theme) return { text: t.theme, own: false };
+  }
+  return { text: '', own: false };
+}
+const photoList = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+
+// ---- saving (Store does the uploading, merging and retrying)
+let wasDirty = false, savedT;
+function setSaving() {
+  const el = $('#saving'); if (!el) return;
+  const d = Store.dirty();
+  if (d) { el.textContent = Store.lastError ? 'Offline – will retry' : 'Saving…'; clearTimeout(savedT); }
+  else if (wasDirty) { el.textContent = 'Saved ✓'; clearTimeout(savedT); savedT = setTimeout(() => { el.textContent = ''; }, 2500); }
+  wasDirty = d;
+}
+function upsertLocal(tab, obj) {
+  const arr = S.data[tab]; const i = arr.findIndex(r => r.id === obj.id);
+  if (i >= 0) arr[i] = obj; else arr.push(obj);
+  reindex();
+}
+function save(tab, obj, delay) { upsertLocal(tab, obj); Store.put(tab, Object.assign({}, obj), delay); }
+function flush() { Store.flushAll(); }
+function removeRow(tab, id) {
+  const r = S.data[tab].find(x => x.id === id);
+  S.data[tab] = S.data[tab].filter(x => x.id !== id); reindex();
+  if (r) Store.del(tab, r);
+}
+function editing() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
+async function pullChanges() {
+  if (!S.loadedAt || document.visibilityState !== 'visible' || Date.now() - S.loadedAt < 30000) return;
+  S.loadedAt = Date.now();
+  try { if (await Store.refresh()) { S.data = Store.arrays(); reindex(); if (!editing()) { const y = window.scrollY; render(); window.scrollTo(0, y); } } } catch (e) { /* offline */ }
+}
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else pullChanges(); });
+setInterval(pullChanges, 90000);
+
+// ====================================================================== photos
+const PH = {}; const waiting = { t: [], f: [] }; let phTimer;
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); requestPhoto(e.target); }
+}, { rootMargin: '400px' });
+function photoImg(name, size, attrs) {
+  const img = h('img', Object.assign({ alt: '', 'data-n': name, 'data-s': size || 't', loading: 'lazy' }, attrs || {}));
+  if (PH[(size || 't') + name]) img.src = PH[(size || 't') + name]; else io.observe(img);
+  return img;
+}
+function requestPhoto(img) { const s = img.dataset.s; waiting[s].push(img); clearTimeout(phTimer); phTimer = setTimeout(fetchPhotos, 60); }
+async function fetchPhotos() {
+  for (const s of ['t', 'f']) {
+    while (waiting[s].length) {
+      const batch = waiting[s].splice(0, s === 't' ? 24 : 3);
+      const names = [...new Set(batch.map(i => i.dataset.n))].filter(n => !PH[s + n]);
+      try {
+        if (names.length) Object.entries(s === 't' ? await Store.be.thumbs(names) : Object.fromEntries(await Promise.all(names.map(async n => [n, await Store.be.full(n)])))).forEach(([n, u]) => PH[s + n] = u);
+      } catch (e) { /* offline: leave blank */ }
+      batch.forEach(i => { if (PH[s + i.dataset.n]) i.src = PH[s + i.dataset.n]; });
+    }
+  }
+}
+function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function shrink(img, max, q) {
+  const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q);
+}
+function pickPhoto(baseName, onDone) {
+  const inp = h('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+  inp.addEventListener('change', async () => {
+    const f = inp.files[0]; inp.remove(); if (!f) return;
+    toast('Uploading photo…');
+    try {
+      const url = URL.createObjectURL(f); const img = await loadImage(url);
+      const thumb = shrink(img, 480, .75); URL.revokeObjectURL(url);
+      // keep the photo at full quality: upload the original file; only convert formats browsers can't show (e.g. HEIC)
+      const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }[f.type];
+      const blob = ext ? f : await (await fetch(shrink(img, 100000, .95))).blob();
+      const name = await Store.be.putPhoto(baseName.replace(/[^\w.-]/g, '') + '-' + Date.now().toString(36) + (ext || '.jpg'), blob);
+      const full = URL.createObjectURL(blob);
+      PH['f' + name] = full; PH['t' + name] = thumb;
+      onDone(name); toast('Photo added');
+    } catch (e) { toast('Photo upload failed: ' + (e.message || e)); }
+  });
+  document.body.append(inp); inp.click();
+}
+
+// ---- lightbox
+function openLightbox(items, idx) {
+  const lb = $('#lb');
+  const show = i => {
+    idx = (i + items.length) % items.length; const it = items[idx];
+    lb.replaceChildren(...[
+      h('button', { class: 'close', 'aria-label': 'Close', onclick: () => lb.classList.remove('show') }, '×'),
+      items.length > 1 ? h('button', { class: 'nav prev', 'aria-label': 'Previous', onclick: e => { e.stopPropagation(); show(idx - 1); } }, '‹') : null,
+      photoImg(it.name, 'f', { onclick: e => e.stopPropagation() }),
+      h('div', { class: 'cap', onclick: e => e.stopPropagation() },
+        h('div', {}, h('span', { class: 'ptag ' + (it.person || '') }, it.person || ''), it.date ? '  ·  ' + it.date : ''),
+        it.text ? h('div', { class: 'quote' }, it.text) : null),
+      items.length > 1 ? h('button', { class: 'nav next', 'aria-label': 'Next', onclick: e => { e.stopPropagation(); show(idx + 1); } }, '›') : null].filter(Boolean));
+    const big = lb.querySelector('img'); if (!big.src && PH['t' + it.name]) big.src = PH['t' + it.name];
+  };
+  lb.onclick = () => lb.classList.remove('show');
+  show(idx); lb.classList.add('show');
+}
+document.addEventListener('keydown', e => {
+  const lb = $('#lb'); if (!lb.classList.contains('show')) return;
+  if (e.key === 'Escape') lb.classList.remove('show');
+  if (e.key === 'ArrowLeft') lb.querySelector('.prev')?.click();
+  if (e.key === 'ArrowRight') lb.querySelector('.next')?.click();
+});
+
+function photoEditor(names, baseName, onChange) {
+  const box = h('div', { class: 'photos' });
+  const draw = () => box.replaceChildren(
+    ...names.map((n, i) => h('div', { class: 'ph' },
+      photoImg(n, 't', { onclick: () => openLightbox(names.map(x => ({ name: x })), i) }),
+      h('button', { class: 'x', title: 'Remove photo', onclick: () => { names.splice(i, 1); onChange(names); draw(); } }, '✕'))),
+    h('button', { class: 'addph', onclick: () => pickPhoto(baseName, n => { names.push(n); onChange(names); draw(); }) }, h('div', {}, h('b', {}, '+'), 'Photo')));
+  draw(); return box;
+}
+
+// ====================================================================== views
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  document.getElementById('gear').addEventListener('click', () => { flush(); openSettings(); });
+document.querySelectorAll('#who button').forEach(b => b.classList.toggle('on', b.dataset.p === S.me));
+  const v = $('#view');
+  const fn = { week: viewWeek, archive: viewArchive, year: viewYear, lists: viewLists }[S.view] || viewWeek;
+  v.replaceChildren(fn());
+}
+
+// ---------------------------------------------------------------- THIS WEEK
+function defaultWeek() { const t = todayIso(); const past = IX.nav.filter(w => w <= t); return past[past.length - 1] || IX.nav[IX.nav.length - 1] || t; }
+function viewWeek() {
+  if (!S.week || !IX.nav.includes(S.week)) S.week = defaultWeek();
+  const i = IX.nav.indexOf(S.week);
+  const go = d => { const n = IX.nav[i + d]; if (n) { flush(); S.week = n; render(); window.scrollTo(0, 0); } };
+  const isNew = !IX.weeks.includes(S.week);
+  const scores = PEOPLE.map(p => { const gs = goalsOf(S.week, p).filter(g => g.text); return gs.length ? `${p} ${gs.filter(g => g.status === 'done').length}/${gs.length}` : null; }).filter(Boolean);
+  const wrap = h('div', {},
+    h('div', { class: 'weekbar' },
+      h('button', { class: 'iconbtn', 'aria-label': 'Previous week', disabled: i <= 0, onclick: () => go(-1) }, '‹'),
+      h('h1', {}, 'Week of ' + fmt(S.week, { year: undefined }),
+        h('small', {}, fmt(S.week, { day: undefined, month: undefined }) + (isNew ? ' · new week' : scores.length ? ' · ' + scores.join(' · ') : ''))),
+      h('button', { class: 'iconbtn', 'aria-label': 'Next week', disabled: i >= IX.nav.length - 1, onclick: () => go(1) }, '›')),
+    h('div', { class: 'seg' },
+      ...[['goals', 'Goals'], ['creative', 'Creative']].map(([k, l]) =>
+        h('button', { class: S.weekTab === k ? 'on' : '', onclick: () => { S.weekTab = k; localStorage.setItem('lc.weekTab', k); render(); } }, l))),
+    S.weekTab === 'goals' ? weekGoals() : weekCreative());
+  return wrap;
+}
+
+function weekGoals() {
+  const prevWeek = IX.weeks.filter(w => w < S.week && PEOPLE.some(p => goalsOf(w, p).some(g => g.text))).pop();
+  const cards = order().map(p => {
+    const th = themeOf(S.week, p);
+    const themeIn = h('input', { type: 'text', value: th.own ? th.text : '', placeholder: th.text ? `${th.text} (continuing)` : 'Theme for this month…',
+      oninput: e => save('Themes', { id: `t-${S.week}-${p[0]}`, week: S.week, person: p, theme: e.target.value.trim() }) });
+    const gs = goalsOf(S.week, p);
+    const slots = [...SLOTS, ...gs.map(g => g.slot).filter(s => !SLOTS.includes(s))];
+    const done = gs.filter(g => g.text && g.status === 'done').length, total = gs.filter(g => g.text).length;
+    const carry = prevWeek ? goalsOf(prevWeek, p).filter(g => g.text && g.status !== 'done') : [];
+    return h('div', { class: `card pcard ${p}` },
+      h('header', {}, h('span', { class: 'pdot ' + p }), h('h3', {}, p), h('span', { class: 'score' }, total ? `${done} / ${total} done` : '')),
+      h('label', { class: 'field' }, h('span', {}, 'Theme'), themeIn),
+      ...slots.map(slot => goalRow(p, slot)),
+      carry.length && !total ? h('div', { style: 'margin-top:10px' },
+        h('button', { class: 'btn', onclick: () => {
+          carry.forEach(g => { const s = SLOTS.includes(g.slot) ? g.slot : SLOTS.find(x => !IX.g[`${S.week}|${p}|${x}`]); if (!s || IX.g[`${S.week}|${p}|${s}`]) return;
+            save('Goals', { id: `g-${S.week}-${p[0]}-${slug(s)}`, week: S.week, person: p, slot: s, text: g.text, status: '', source: 'app' }, 0); });
+          render(); toast('Carried over ' + carry.length + ' unfinished goal' + (carry.length > 1 ? 's' : ''));
+        } }, `↻ Carry over ${carry.length} unfinished from last week`)) : null);
+  });
+  return h('div', {}, reviewPanel(prevWeek), h('div', { class: 'pair' }, cards),
+    h('div', { class: 'legend' }, 'Tap the box to mark:', ...['done', 'partial', 'missed'].map(s => h('span', {}, h('i', { style: `background:var(--${s})` }), STATUS_NAME[s]))));
+}
+function reviewScore(week, p) {
+  const gs = goalsOf(week, p).filter(g => g.text);
+  return `${gs.filter(g => g.status === 'done').length} / ${gs.length} done`;
+}
+function reviewPanel(week) {
+  if (!week) return null;
+  const unmarked = PEOPLE.reduce((n, p) => n + goalsOf(week, p).filter(g => g.text && !g.status).length, 0);
+  const sideOf = p => {
+    const gs = goalsOf(week, p).filter(g => g.text);
+    if (!gs.length) return null;
+    return h('div', { class: `rperson ${p}` },
+      h('header', {}, h('span', { class: 'pdot ' + p }), h('b', {}, p), h('span', { class: 'score' }, reviewScore(week, p))),
+      gs.map(g => goalRow(p, g.slot, week, true)));
+  };
+  return h('details', { class: 'card review-panel', open: unmarked > 0 },
+    h('summary', {}, h('b', {}, 'Check in on last week'), h('span', { class: 'muted small' }, ' · week of ' + fmt(week, { year: undefined }) + (unmarked ? ` · ${unmarked} to mark` : ' · all marked ✓'))),
+    h('div', { class: 'pair', style: 'margin-top:8px' }, order().map(sideOf)));
+}
+function goalRow(p, slot, week, review) {
+  week = week || S.week;
+  const key = `${week}|${p}|${slot}`;
+  const cur = () => IX.g[key] || { id: `g-${week}-${p[0]}-${slug(slot)}`, week, person: p, slot, text: '', status: '', source: 'app' };
+  const ta = review ? h('div', { class: 'rtext' }, cur().text) : autoTa({ value: cur().text, placeholder: SLOTS.indexOf(slot) >= 3 ? 'Bonus goal…' : 'Goal…',
+    oninput: e => save('Goals', Object.assign({}, cur(), { text: e.target.value })) });
+  const st = h('button', { class: 'stat ' + cur().status, title: 'Mark progress', 'aria-label': 'Status: ' + STATUS_NAME[cur().status] });
+  st.textContent = GLYPH[cur().status] || '';
+  st.addEventListener('click', () => {
+    const c = cur(); const next = STATUSES[(STATUSES.indexOf(c.status) + 1) % STATUSES.length];
+    save('Goals', Object.assign({}, c, { status: next }), 200);
+    st.className = 'stat ' + next; st.textContent = GLYPH[next]; st.setAttribute('aria-label', 'Status: ' + STATUS_NAME[next]);
+    if (review) { const sc = st.closest('.rperson')?.querySelector('.score'); if (sc) sc.textContent = reviewScore(week, p); }
+  });
+  return h('div', { class: 'goal' }, h('div', { class: 'slot', title: slot }, slot.length > 2 ? slot.slice(0, 2) : slot), ta, st);
+}
+
+function weekCreative() {
+  const cards = order().map(p => {
+    const entries = IX.cr[`${S.week}|${p}`] || [];
+    const list = entries.length ? entries : [{ id: `c-${S.week}-${p[0]}`, week: S.week, person: p, photos: '', reflection: '', review: '', link: '', linkText: '', song: '', songLink: '', fact: '', source: 'app' }];
+    return h('div', { class: `card pcard ${p}` },
+      h('header', {}, h('span', { class: 'pdot ' + p }), h('h3', {}, p)),
+      ...list.map((e, k) => creativeEditor(e, k)));
+  });
+  return h('div', {}, h('div', { class: 'pair' }, cards), onThisWeek(S.week));
+}
+function creativeEditor(entry, k) {
+  let e = Object.assign({}, entry);
+  const put = (f, v, d) => { e = Object.assign({}, IX.cr[`${e.week}|${e.person}`]?.find(x => x.id === e.id) || e, { [f]: v }); save('Creative', e, d); };
+  const fld = (f, label, ph, multi) => h('label', { class: 'field' }, h('span', {}, label),
+    multi ? autoTa({ value: e[f], placeholder: ph, oninput: ev => put(f, ev.target.value) })
+      : h('input', { type: 'text', value: e[f], placeholder: ph, oninput: ev => put(f, ev.target.value.trim()) }));
+  return h('div', { style: k ? 'margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)' : '' },
+    h('label', { class: 'field' }, h('span', {}, 'Picture'),
+      photoEditor(photoList(e.photos), `${e.week}-${e.person[0]}`, names => put('photos', names.join(','), 0))),
+    fld('reflection', 'Reflection / quote', 'Something on your mind, or a line worth keeping…', true),
+    fld('review', 'Review · lesson · question', 'A lesson learned or a question for your brother…', true),
+    h('div', { class: 'field' }, h('span', {}, 'Song'), h('div', { class: 'twocol' },
+      h('input', { type: 'text', value: e.song, placeholder: 'Artist – Title', oninput: ev => put('song', ev.target.value.trim()) }),
+      h('input', { type: 'url', value: e.songLink, placeholder: 'Spotify / YouTube link', oninput: ev => put('songLink', ev.target.value.trim()) }))),
+    h('div', { class: 'field' }, h('span', {}, 'Link'), h('div', { class: 'twocol' },
+      h('input', { type: 'url', value: e.link, placeholder: 'https://…', oninput: ev => put('link', ev.target.value.trim()) }),
+      h('input', { type: 'text', value: e.linkText, placeholder: 'What is it? (optional)', oninput: ev => put('linkText', ev.target.value.trim()) }))),
+    fld('fact', 'Fact', 'Something you learned this week…', true));
+}
+
+function onThisWeek(week) {
+  const md = w => { const d = new Date(w + 'T12:00:00Z'); return d.getUTCMonth() * 31 + d.getUTCDate(); };
+  const target = md(week), y = +week.slice(0, 4);
+  const hits = S.data.Creative.filter(c => +c.week.slice(0, 4) < y && Math.abs(md(c.week) - target) <= 3 && (c.photos || c.reflection))
+    .sort((a, b) => b.week.localeCompare(a.week));
+  if (!hits.length) return null;
+  return h('div', {},
+    h('div', { class: 'section-title' }, h('h2', {}, 'This week in past years')),
+    h('div', { class: 'otd' }, hits.map(c => h('div', { class: 'card' },
+      photoList(c.photos)[0] ? h('div', { class: 'hero' }, photoImg(photoList(c.photos)[0], 't', { onclick: () => openLightbox(photoList(c.photos).map(n => ({ name: n, person: c.person, date: fmt(c.week), text: c.reflection })), 0) })) : null,
+      h('div', { class: 'small' }, h('span', { class: 'ptag ' + c.person }, c.person), ' · ', fmt(c.week)),
+      c.reflection ? h('div', { class: 'quote' }, c.reflection) : null))));
+}
+
+// ---------------------------------------------------------------- ARCHIVE
+function weekText(w) {
+  const parts = [];
+  for (const p of PEOPLE) {
+    if (S.arch.who !== 'all' && S.arch.who !== p) continue;
+    goalsOf(w, p).forEach(g => parts.push(g.text, g.slot));
+    (IX.cr[w + '|' + p] || []).forEach(c => parts.push(c.reflection, c.review, c.song, c.fact, c.link, c.linkText));
+    const t = IX.th[w + '|' + p]; if (t) parts.push(t.theme);
+  }
+  return parts.join(' \n ').toLowerCase();
+}
+function viewArchive() {
+  const A = S.arch;
+  const search = h('input', { type: 'search', placeholder: 'Search goals, quotes, songs, facts…', value: A.q });
+  let st; search.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => { A.q = search.value; A.shown = 14; drawBody(); }, 250); });
+  const body = h('div', {});
+  const modes = [['timeline', 'Timeline'], ['photos', 'Photos'], ['songs', 'Songs'], ['quotes', 'Reflections'], ['stats', 'Stats']];
+  const tb = h('div', { class: 'toolbar' }, search,
+    h('div', { class: 'chips' },
+      ...modes.map(([k, l]) => h('button', { class: 'chip' + (A.mode === k ? ' on' : ''), onclick: () => { A.mode = k; A.shown = 14; render(); } }, l)),
+      h('span', { style: 'flex:0 0 10px' }),
+      ...[['all', 'Both'], ['Liam', 'Liam'], ['Connor', 'Connor']].map(([k, l]) =>
+        h('button', { class: 'chip' + (A.who === k ? ' on' : ''), onclick: () => { A.who = k; A.shown = 14; render(); } }, k !== 'all' ? h('span', { class: 'pdot ' + k, style: 'margin-right:5px' }) : null, l))));
+  function drawBody() {
+    const fn = { timeline: archTimeline, photos: archPhotos, songs: archSongs, quotes: archQuotes, stats: archStats }[A.mode];
+    body.replaceChildren(fn());
+  }
+  drawBody();
+  return h('div', {}, A.mode === 'timeline' && !A.q ? onThisWeek(todayIso()) : null, tb, body);
+}
+const whoList = () => S.arch.who === 'all' ? PEOPLE : [S.arch.who];
+function matchingWeeks() {
+  const q = S.arch.q.trim().toLowerCase();
+  return IX.weeks.slice().reverse().filter(w => {
+    const any = whoList().some(p => goalsOf(w, p).some(g => g.text) || (IX.cr[w + '|' + p] || []).length);
+    return any && (!q || weekText(w).includes(q));
+  });
+}
+function archTimeline() {
+  const weeks = matchingWeeks();
+  if (!weeks.length) return h('div', { class: 'empty' }, 'Nothing found.');
+  const out = h('div', {}); let season = null;
+  const shown = weeks.slice(0, S.arch.shown);
+  for (const w of shown) {
+    const s = seasonStart(w);
+    if (s !== season) { season = s; out.append(h('div', { class: 'season' }, h('h2', {}, seasonLabel(s)), h('span', { class: 'muted small' }, weeks.filter(x => seasonStart(x) === s).length + ' weeks'))); }
+    out.append(weekCard(w));
+  }
+  if (weeks.length > shown.length) {
+    const more = h('button', { class: 'btn', style: 'display:block;margin:16px auto', onclick: () => { S.arch.shown += 20; render(); } }, `Show more (${weeks.length - shown.length} older weeks)`);
+    out.append(more);
+    new IntersectionObserver((ents, obs) => { if (ents[0].isIntersecting) { obs.disconnect(); const y = window.scrollY; S.arch.shown += 20; render(); window.scrollTo(0, y); } }, { rootMargin: '600px' }).observe(more);
+  }
+  return out;
+}
+function weekCard(w) {
+  const ppl = whoList();
+  const themes = ppl.map(p => IX.th[w + '|' + p]).filter(t => t && t.theme);
+  return h('div', { class: 'card wk' },
+    h('div', { class: 'head' }, h('b', {}, fmt(w)), ...themes.map(t => h('span', { class: 'theme ' + t.person }, t.theme)),
+      h('span', { style: 'flex:1' }), h('button', { class: 'iconbtn', title: 'Open this week to edit', onclick: () => { S.week = w; S.view = 'week'; location.hash = 'week'; render(); window.scrollTo(0, 0); } }, '✎')),
+    h('div', { class: 'cols' + (ppl.length > 1 ? ' two' : '') }, ppl.map(p => weekSide(w, p))));
+}
+function songChip(song, link) {
+  const u = safeUrl(link);
+  if (!song && !u) return null;
+  const label = song || (u && /spotify/.test(u) ? 'Spotify track' : u && /youtu/.test(u) ? 'YouTube' : u && /apple/.test(u) ? 'Apple Music' : host(u));
+  return u ? h('a', { class: 'lchip', href: u, target: '_blank', rel: 'noopener' }, '♪', h('span', {}, label)) : h('span', { class: 'lchip' }, '♪', h('span', {}, label));
+}
+function linkChip(link, text) {
+  const u = safeUrl(link);
+  if (!u) return link ? h('span', { class: 'lchip' }, '↗', h('span', {}, link)) : null;
+  return h('a', { class: 'lchip', href: u, target: '_blank', rel: 'noopener' }, '↗', h('span', {}, text || host(u)));
+}
+function weekSide(w, p) {
+  const entries = IX.cr[w + '|' + p] || [];
+  const gs = goalsOf(w, p).filter(g => g.text);
+  const side = h('div', { class: 'side' }, h('span', { class: 'ptag ' + p }, p));
+  for (const c of entries) {
+    const ph = photoList(c.photos);
+    const items = ph.map(n => ({ name: n, person: p, date: fmt(w), text: c.reflection }));
+    if (ph[0]) side.append(h('div', { class: 'hero' }, photoImg(ph[0], 't', { onclick: () => openLightbox(items, 0) })));
+    if (ph.length > 1) side.append(h('div', { class: 'more-ph' }, ph.slice(1).map((n, i) => h('div', { class: 'ph' }, photoImg(n, 't', { onclick: () => openLightbox(items, i + 1) })))));
+    if (c.reflection) side.append(h('div', { class: 'quote' }, c.reflection));
+    if (c.review) side.append(h('div', { class: 'review' }, c.review));
+    const chips = [songChip(c.song, c.songLink), linkChip(c.link, c.linkText)].filter(Boolean);
+    if (chips.length) side.append(h('div', { class: 'links' }, chips));
+    if (c.fact) side.append(h('details', { class: 'fact' }, h('summary', {}, 'Fact of the week'), h('p', {}, c.fact)));
+  }
+  if (gs.length) {
+    const list = h('ul', { class: 'glist', hidden: true }, gs.map(g => h('li', { class: g.status }, h('i', {}, GLYPH[g.status] || '·'), h('em', {}, g.slot.length > 3 ? g.slot.slice(0, 3) : g.slot), h('span', {}, g.text))));
+    side.append(h('div', { class: 'gsum', onclick: () => { list.hidden = !list.hidden; } },
+      gs.map(g => h('span', { class: 'gdot ' + g.status })), h('span', { style: 'margin-left:4px' }, `${gs.filter(g => g.status === 'done').length}/${gs.length} goals ▾`)), list);
+  }
+  if (!entries.length && !gs.length) side.append(h('div', { class: 'muted small' }, '—'));
+  return side;
+}
+function archPhotos() {
+  const q = S.arch.q.trim().toLowerCase();
+  const items = [];
+  S.data.Creative.slice().sort((a, b) => b.week.localeCompare(a.week)).forEach(c => {
+    if (!whoList().includes(c.person)) return;
+    if (q && ![c.reflection, c.review, c.song, c.fact].join(' ').toLowerCase().includes(q)) return;
+    photoList(c.photos).forEach(n => items.push({ name: n, person: c.person, date: fmt(c.week), text: c.reflection }));
+  });
+  if (!items.length) return h('div', { class: 'empty' }, 'No photos found.');
+  return h('div', {}, h('p', { class: 'muted small' }, items.length + ' photos'),
+    h('div', { class: 'grid-ph' }, items.map((it, i) => h('div', { class: 'cell', onclick: () => openLightbox(items, i) }, photoImg(it.name, 't'), h('i', { class: 'pdot ' + it.person }), h('span', {}, it.date)))));
+}
+function archSongs() {
+  const q = S.arch.q.trim().toLowerCase();
+  const rows = S.data.Creative.filter(c => whoList().includes(c.person) && (c.song || c.songLink) && (!q || (c.song + ' ' + c.songLink).toLowerCase().includes(q)))
+    .sort((a, b) => b.week.localeCompare(a.week));
+  if (!rows.length) return h('div', { class: 'empty' }, 'No songs found.');
+  const out = h('div', {}, h('p', { class: 'muted small' }, rows.length + ' songs shared')); let season = null;
+  for (const c of rows) {
+    const s = seasonStart(c.week);
+    if (s !== season) { season = s; out.append(h('div', { class: 'season' }, h('h2', {}, seasonLabel(s)))); }
+    const u = safeUrl(c.songLink);
+    out.append(h('div', { class: 'songrow' }, h('span', { class: 'd' }, fmt(c.week, { year: '2-digit' })), h('span', { class: 'pdot ' + c.person }),
+      h('span', {}, c.song || (u ? host(u) : '')), u ? h('a', { class: 'lchip', href: u, target: '_blank', rel: 'noopener' }, '▶ Play') : h('span')));
+  }
+  return out;
+}
+function archQuotes() {
+  const q = S.arch.q.trim().toLowerCase();
+  const rows = S.data.Creative.filter(c => whoList().includes(c.person) && c.reflection && (!q || c.reflection.toLowerCase().includes(q)))
+    .sort((a, b) => b.week.localeCompare(a.week));
+  if (!rows.length) return h('div', { class: 'empty' }, 'No reflections found.');
+  const grid = h('div', { class: 'quotes' }, rows.slice(0, S.arch.shown * 4).map(c => h('div', { class: 'card', 'data-id': c.id },
+    h('div', { class: 'quote' }, c.reflection), h('div', { class: 'small muted' }, h('span', { class: 'ptag ' + c.person }, c.person), ' · ', fmt(c.week)))));
+  const shuffle = h('button', { class: 'btn', onclick: () => {
+    const c = rows[Math.floor(Math.random() * rows.length)];
+    if (rows.indexOf(c) >= S.arch.shown * 4) { S.arch.shown = Math.ceil((rows.indexOf(c) + 1) / 4); render(); }
+    const el = document.querySelector(`.quotes [data-id="${CSS.escape(c.id)}"]`);
+    document.querySelectorAll('.quotes .hl').forEach(x => x.classList.remove('hl'));
+    if (el) { el.classList.add('hl'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  } }, '🎲 Random reflection');
+  const more = rows.length > S.arch.shown * 4 ? h('button', { class: 'btn', style: 'display:block;margin:16px auto', onclick: () => { S.arch.shown += 14; render(); } }, 'Show more') : null;
+  return h('div', {}, h('div', { class: 'row', style: 'margin:6px 0 12px' }, h('span', { class: 'muted small', style: 'flex:1' }, rows.length + ' reflections'), shuffle), grid, more);
+}
+function archStats() {
+  const seasons = [...new Set(IX.weeks.map(seasonStart))].sort((a, b) => b - a);
+  const bar = gs => {
+    const n = gs.length || 1, c = s => gs.filter(g => g.status === s).length, marked = gs.length - c('');
+    return { el: h('div', { class: 'bar' }, ['done', 'partial', 'missed', ''].map(s => h('div', { style: `width:${c(s) / n * 100}%;background:var(--${s || 'open'})`, title: `${STATUS_NAME[s]}: ${c(s)}` }))),
+      pct: marked ? Math.round(c('done') / marked * 100) : 0, marked, n: gs.length };
+  };
+  const ppl = whoList();
+  const allG = S.data.Goals.filter(g => g.text && ppl.includes(g.person));
+  const cr = S.data.Creative.filter(c => ppl.includes(c.person));
+  const kpis = h('div', { class: 'kpis' },
+    [[IX.weeks.length, 'weeks logged'], [allG.length, 'goals set'], [Math.round(allG.filter(g => g.status === 'done').length / (allG.filter(g => g.status).length || 1) * 100) + '%', 'of marked goals done'],
+      [cr.reduce((a, c) => a + photoList(c.photos).length, 0), 'photos'], [cr.filter(c => c.song || c.songLink).length, 'songs'], [cr.filter(c => c.fact).length, 'facts']]
+      .map(([v, l]) => h('div', { class: 'card kpi' }, h('b', {}, v), h('span', {}, l))));
+  const per = h('div', { class: 'card bars' }, h('h3', {}, 'Goals done, by year'), seasons.map(s => h('div', {}, h('div', { class: 'muted small', style: 'font-weight:600;margin-bottom:4px' }, seasonLabel(s)),
+    ppl.map(p => { const b = bar(S.data.Goals.filter(g => g.text && g.person === p && seasonStart(g.week) === s)); return b.n ? h('div', { class: 'barrow', style: 'margin-bottom:6px' }, h('div', { class: 'lab' }, h('span', { class: 'ptag ' + p }, p), h('span', { class: 'muted' }, b.marked ? `${b.pct}% of ${b.marked} marked done` : `${b.n} goals, none marked yet`)), b.el) : null; }))),
+    h('div', { class: 'legend' }, ['done', 'partial', 'missed', ''].map(s => h('span', {}, h('i', { style: `background:var(--${s || 'open'})` }), STATUS_NAME[s]))));
+  const repeats = ppl.map(p => {
+    const cnt = {}; S.data.Goals.filter(g => g.person === p && g.text).forEach(g => { const k = g.text.trim().toLowerCase().replace(/[.!\s]+$/, ''); cnt[k] = (cnt[k] || 0) + 1; });
+    const top = Object.entries(cnt).filter(([, n]) => n > 2).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return h('div', { class: `card pcard ${p}` }, h('header', {}, h('h3', {}, p + "'s recurring goals")),
+      top.length ? h('ul', { class: 'glist' }, top.map(([t, n]) => h('li', {}, h('em', {}, n + '×'), h('span', {}, t)))) : h('div', { class: 'muted small' }, 'None yet'));
+  });
+  return h('div', { style: 'display:grid;gap:12px;margin-top:8px' }, kpis, per, h('div', { class: 'pair' }, repeats));
+}
+
+// ---------------------------------------------------------------- YEAR REVIEW
+const CAT_GROUPS = [[/picture|photo/i, 'Best photo'], [/read|book/i, 'Best read'], [/reeling|rity/i, 'Reeling in the Years'], [/moment|memory|experience/i, 'Best moments'],
+  [/album/i, 'Album of the year'], [/movie|film/i, 'Movie of the year'], [/tv/i, 'TV show of the year'], [/worst habit/i, 'Worst habit'], [/best habit/i, 'Best habit'],
+  [/skill/i, 'New skills'], [/song/i, 'Song of the year'], [/food/i, 'Best new food'], [/animal/i, 'Year as an animal'], [/hobby/i, 'Hobby'], [/resolution/i, 'Resolutions'], [/goal/i, 'Goals']];
+const catGroup = c => (CAT_GROUPS.find(([re]) => re.test(c)) || [null, c])[1];
+function viewYear() {
+  const now = new Date(); const defYear = now.getMonth() >= 10 ? now.getFullYear() : now.getFullYear() - 1;
+  const years = [...new Set([defYear, ...S.data.Annual.map(a => +a.year).filter(Boolean)])].sort((a, b) => b - a);
+  if (!S.year) S.year = defYear;
+  const head = h('div', {},
+    h('div', { class: 'seg' }, [['year', 'By year'], ['compare', 'Compare across years']].map(([k, l]) => h('button', { class: S.yearMode === k ? 'on' : '', onclick: () => { S.yearMode = k; render(); } }, l))));
+  if (S.yearMode === 'compare') return h('div', {}, head, yearCompare());
+  const rows = S.data.Annual.filter(a => +a.year === S.year);
+  let cats = [...new Set(rows.map(a => a.category))];
+  if (!cats.length) cats = ANNUAL_TEMPLATE.slice();
+  (S.extraCats[S.year] || []).forEach(c => { if (!cats.includes(c)) cats.push(c); });
+  const addIn = h('input', { type: 'text', placeholder: 'Add a question for this year…' });
+  return h('div', {}, head,
+    h('div', { class: 'chips', style: 'margin-bottom:6px' }, years.map(y => h('button', { class: 'chip' + (y === S.year ? ' on' : ''), onclick: () => { S.year = y; render(); } }, y))),
+    h('div', { class: 'section-title' }, h('h2', {}, `${S.year} in review`), h('span', { class: 'muted small' }, rows.length ? rows.length + ' answers' : 'not filled in yet')),
+    cats.map(c => h('div', { class: 'card qblock' }, h('h3', {}, c), h('div', { class: 'pair' }, order().map(p => answerEditor(S.year, p, c))))),
+    S.addingQ ? h('div', { class: 'row', style: 'margin-top:6px' }, addIn,
+      h('button', { class: 'btn', onclick: () => { const v = addIn.value.trim(); if (!v) return; (S.extraCats[S.year] = S.extraCats[S.year] || []).push(v); S.addingQ = false; render(); } }, 'Add'),
+      h('button', { class: 'btn ghost', onclick: () => { S.addingQ = false; render(); } }, 'Cancel'))
+      : h('button', { class: 'btn ghost', style: 'margin-top:4px', onclick: () => { S.addingQ = true; render(); setTimeout(() => document.querySelector('input[placeholder^="Add a question"]')?.focus(), 0); } }, '+ Add a question'));
+}
+function answerEditor(year, p, cat, editing) {
+  const find = () => S.data.Annual.find(a => +a.year === year && a.person === p && a.category === cat);
+  const cur = () => find() || { id: `a-${year}-${p[0]}-${slug(cat)}`, year: String(year), person: p, category: cat, text: '', link: '', photos: '', source: 'app' };
+  const put = (f, v, d) => save('Annual', Object.assign({}, cur(), { [f]: v }), d);
+  const c = cur();
+  const swap = (el, edit) => { const n = answerEditor(year, p, cat, edit); el.replaceWith(n); if (edit) n.querySelector('textarea')?.focus(); };
+  if (!editing) {
+    // read view: just the answer, with a small Edit button
+    const empty = !c.text && !c.link && !photoList(c.photos).length;
+    const box = h('div', { class: 'ans ' + p });
+    const ph = photoList(c.photos);
+    box.append(
+      h('div', { class: 'ans-head' }, h('span', { class: 'ptag ' + p }, p),
+        empty ? null : h('button', { class: 'editbtn', title: 'Edit ' + p + "'s answer", onclick: () => swap(box, true) }, '✎ Edit')),
+      ...(empty ? [h('button', { class: 'addans', onclick: () => swap(box, true) }, '+ Add answer')] : [
+        c.text ? h('div', { class: 'quote ans-text' }, c.text) : null,
+        ph.length ? h('div', { class: 'photos' }, ph.map((n, i) => h('div', { class: 'ph big' }, photoImg(n, 't', { onclick: () => openLightbox(ph.map(x => ({ name: x, person: p, date: String(year), text: c.text })), i) })))) : null,
+        c.link ? h('div', { class: 'links' }, linkChip(c.link)) : null].filter(Boolean)));
+    return box;
+  }
+  const box = h('div', { class: 'ans ' + p });
+  box.append(
+    h('div', { class: 'ans-head' }, h('span', { class: 'ptag ' + p }, p),
+      h('button', { class: 'editbtn done', onclick: () => { flush(); swap(box, false); } }, '✓ Done')),
+    autoTa({ value: c.text, placeholder: 'Your answer…', oninput: e => put('text', e.target.value) }),
+    h('div', { style: 'margin-top:6px' }, h('input', { type: 'url', value: c.link, placeholder: 'Link (optional)', oninput: e => put('link', e.target.value.trim()) })),
+    h('div', { style: 'margin-top:6px' }, photoEditor(photoList(c.photos), `annual-${year}-${p[0]}`, names => put('photos', names.join(','), 0))));
+  return box;
+}
+function yearCompare() {
+  const groups = {}; S.data.Annual.forEach(a => { const g = catGroup(a.category); (groups[g] = groups[g] || []).push(a); });
+  const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  if (!S.cmpCat || !groups[S.cmpCat]) S.cmpCat = names[0];
+  if (!names.length) return h('div', { class: 'empty' }, 'No year reviews yet.');
+  const sel = h('select', { onchange: e => { S.cmpCat = e.target.value; render(); } }, names.map(n => h('option', { value: n, selected: n === S.cmpCat }, `${n} (${new Set(groups[n].map(a => a.year)).size} years)`)));
+  const rows = groups[S.cmpCat] || [];
+  const years = [...new Set(rows.map(a => +a.year))].sort((a, b) => b - a);
+  return h('div', {}, sel, years.map(y => h('div', {}, h('div', { class: 'cmp-year' }, y),
+    h('div', { class: 'pair' }, order().map(p => {
+      const as = rows.filter(a => +a.year === y && a.person === p);
+      return h('div', { class: 'ans ' + p }, h('span', { class: 'ptag ' + p }, p),
+        as.length ? as.map(a => h('div', {},
+          a.text ? h('div', { class: 'quote', style: 'font-size:15px' }, a.text) : null,
+          photoList(a.photos).length ? h('div', { class: 'photos' }, photoList(a.photos).map((n, i, arr) => h('div', { class: 'ph' }, photoImg(n, 't', { onclick: () => openLightbox(arr.map(x => ({ name: x, person: p, date: String(y), text: a.text })), i) })))) : null,
+          a.link ? h('div', { class: 'links' }, linkChip(a.link)) : null)) : h('div', { class: 'muted small' }, '—'));
+    })))));
+}
+
+// ---------------------------------------------------------------- LISTS
+function viewLists() {
+  const names = [...new Set([...DEFAULT_LISTS, ...S.data.Lists.map(l => l.list)])];
+  if (!names.includes(S.list)) names.push(S.list);
+  const newIn = h('input', { type: 'text', placeholder: 'New list name…', style: 'max-width:220px' });
+  return h('div', {},
+    h('div', { class: 'chips', style: 'margin-bottom:12px' }, names.map(n => h('button', { class: 'chip' + (n === S.list ? ' on' : ''), onclick: () => { S.list = n; render(); } }, n))),
+    h('div', { class: 'pair' }, order().map(p => listColumn(S.list, p))),
+    h('div', { class: 'row', style: 'margin-top:16px' }, newIn, h('button', { class: 'btn', onclick: () => { const v = newIn.value.trim(); if (v) { S.list = v; render(); } } }, 'Create list')));
+}
+function listColumn(list, p) {
+  const items = S.data.Lists.filter(l => l.list === list && l.person === p);
+  const addIn = h('input', { type: 'text', placeholder: 'Add an item…', onkeydown: e => { if (e.key === 'Enter') add(); } });
+  const add = () => { const v = addIn.value.trim(); if (!v) return;
+    save('Lists', { id: `l-${slug(list)}-${p[0]}-${Date.now().toString(36)}`, list, person: p, text: v, done: false, category: '', source: 'app' }, 0);
+    render(); setTimeout(() => document.querySelector(`.pcard.${p} input[placeholder="Add an item…"]`)?.focus(), 0); };
+  const done = items.filter(i => i.done).length;
+  return h('div', { class: `card pcard ${p}` },
+    h('header', {}, h('span', { class: 'pdot ' + p }), h('h3', {}, p), h('span', { class: 'score' }, items.length ? `${done} / ${items.length}` : '')),
+    items.map(it => {
+      const row = h('div', { class: 'item' + (it.done ? ' done' : '') });
+      const del = h('button', { class: 'iconbtn del', title: 'Delete', onclick: () => {
+        if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Delete?'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '✕'; }, 3000); return; }
+        removeRow('Lists', it.id); row.remove(); } }, '✕');
+      row.append(
+        h('input', { type: 'checkbox', checked: it.done, onchange: e => { const n = Object.assign({}, it, { done: e.target.checked }); Object.assign(it, n); save('Lists', n, 0); row.classList.toggle('done', e.target.checked); } }),
+        h('input', { type: 'text', value: it.text, oninput: e => { it.text = e.target.value; save('Lists', Object.assign({}, it)); } }),
+        ...(it.category ? [h('span', { class: 'cat' }, it.category)] : []), del);
+      return row;
+    }),
+    h('div', { class: 'row', style: 'margin-top:10px' }, addIn, h('button', { class: 'btn', onclick: add }, 'Add')));
+}
+
+// ====================================================================== boot
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { flush(); S.view = b.dataset.v; location.hash = S.view; render(); window.scrollTo(0, 0); }));
+document.querySelectorAll('#who button').forEach(b => b.addEventListener('click', () => { S.me = b.dataset.p; localStorage.setItem('lc.me', S.me); render(); }));
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== S.view) { S.view = v; render(); } });
+
+async function load() {
+  try {
+    if (!LOCAL) await Dbx.finishSignIn();
+    S.data = await Store.open(); S.loadedAt = Date.now();
+    Store.onChange = () => { S.data = Store.arrays(); reindex(); if (!editing()) render(); };
+    if (!localStorage.getItem('lc.me')) {   // first visit: guess who this is from the Dropbox name
+      const name = (await Store.be.whoami().catch(() => '')) || '';
+      const p = PEOPLE.find(x => name.toLowerCase().includes(x.toLowerCase()));
+      if (p) { S.me = p; localStorage.setItem('lc.me', p); }
+    }
+    reindex(); render();
+  } catch (e) {
+    if (e instanceof NeedsSetup) return showSetup(e);
+    $('#view').replaceChildren(h('div', { class: 'empty' }, h('h2', {}, 'Could not open the archive'), h('p', {}, String(e.message || e)),
+      h('button', { class: 'btn', onclick: () => load() }, 'Try again')));
+  }
+}
+
+// ---- first-run screens: app key, Dropbox sign-in, finding the shared folder
+function showSetup(e) {
+  const v = $('#view');
+  const card = (...kids) => v.replaceChildren(h('div', { class: 'card setup' }, ...kids));
+  if (e.kind === 'appkey') {
+    const inp = h('input', { type: 'text', placeholder: 'Dropbox app key' });
+    return card(h('h2', {}, 'Connect to Dropbox'), h('p', {}, 'Paste the app key from your Dropbox app (see SETUP.md, step 2). You only do this once on each device, unless the key is saved in the page itself.'),
+      inp, h('button', { class: 'btn primary', onclick: () => { const k = inp.value.trim(); if (!k) return; localStorage.setItem('lc.appKey', k); CFG.appKey = k; showSetup(new NeedsSetup('signin')); } }, 'Save'));
+  }
+  if (e.kind === 'signin') {
+    return card(h('h2', {}, 'Welcome to the checkup'), h('p', {}, e.message !== 'signin' ? e.message : 'Sign in with Dropbox to open your shared archive. You stay signed in on this device.'),
+      h('button', { class: 'btn primary', onclick: () => Dbx.startSignIn().catch(err => showSetup(err)) }, 'Sign in with Dropbox'));
+  }
+  const inp = h('input', { type: 'text', value: CFG.root });
+  return card(h('h2', {}, 'Where is the shared folder?'), h('p', {}, e.message),
+    h('label', { class: 'field' }, h('span', {}, 'Folder in your Dropbox'), inp),
+    h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'btn primary', onclick: () => { CFG.root = '/' + inp.value.trim().replace(/^\/+|\/+$/g, ''); localStorage.setItem('lc.root', CFG.root); load(); } }, 'Try again'),
+      h('button', { class: 'btn ghost', onclick: signOut }, 'Use a different Dropbox account')));
+}
+function signOut() {
+  if (Dbx.tok) Dbx.rpc('auth/token/revoke').catch(() => {});
+  Dbx.saveTok(null); localStorage.removeItem('lc.root'); location.reload();
+}
+async function openSettings() {
+  const v = $('#view');
+  const name = await Store.be.whoami().catch(() => '');
+  v.replaceChildren(h('div', { class: 'card setup' },
+    h('h2', {}, 'Settings'),
+    h('p', {}, name ? 'Signed in to Dropbox as ' + name + '.' : 'Not signed in.'),
+    h('p', { class: 'muted small' }, 'Shared folder: ' + CFG.root + (Store.dirty() ? ' · changes waiting to upload' : ' · everything saved')),
+    h('div', { class: 'row wrap', style: 'margin-top:10px' },
+      h('button', { class: 'btn', onclick: () => { S.loadedAt = 1; pullChanges().then(() => { render(); toast('Up to date'); }); } }, 'Check for new entries'),
+      h('button', { class: 'btn', onclick: () => render() }, 'Back'),
+      LOCAL ? null : h('button', { class: 'btn ghost', onclick: signOut }, 'Sign out'))));
+}
+load();
+</script>
+</body>
+</html>
