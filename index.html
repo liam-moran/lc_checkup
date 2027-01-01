@@ -215,6 +215,51 @@ details.fact p { margin: 4px 0 0; }
 .lb .nav { position: absolute; top: 50%; transform: translateY(-50%); border: 0; background: rgba(255,255,255,.12); color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; }
 .lb .prev { left: 10px; } .lb .next { right: 10px; }
 .lb .close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 12px; border: 0; background: none; color: #fff; font-size: 28px; }
+/* stats */
+.stats { display: grid; gap: 12px; margin-top: 8px; }
+.stats .card h3 { margin: 0 0 2px; }
+.stats .card > p.small { margin: 0 0 10px; }
+.ptile { display: flex; flex-direction: column; gap: 2px; }
+.ptile-head { display: flex; align-items: center; gap: 6px; }
+.ptile .pname { font-family: inherit; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; display: inline; }
+.ptile .delta { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.delta.up { color: var(--done); } .delta.down { color: var(--missed); }
+.kpi-sub { font-size: 12.5px; color: var(--muted); }
+.ptiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.mchart { position: relative; }
+.mchart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mchart .grid { stroke: var(--line); stroke-width: 1; }
+.mchart .tick { stroke: var(--muted); stroke-width: 1; }
+.mchart .axis { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.mchart .mlabel { fill: var(--ink); font-size: 12px; font-weight: 600; font-family: inherit; }
+.mline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.mline.Liam { stroke: var(--liam); } .mline.Connor { stroke: var(--connor); stroke-dasharray: 6 3; }
+.mdot { stroke: var(--card); stroke-width: 2; } .mdot.Liam { fill: var(--liam); } .mdot.Connor { fill: var(--connor); }
+.mchart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.mtip { position: absolute; top: 0; width: 170px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.legend i.lgline { width: 18px; height: 0; border-radius: 0; border-top: 2px solid; vertical-align: 3px; background: none; }
+.legend i.lgline.Liam { border-top-color: var(--liam); } .legend i.lgline.Connor { border-top-style: dashed; border-top-color: var(--connor); }
+.mini { display: flex; align-items: center; gap: 8px; }
+.mini-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; min-width: 50px; }
+.mini-bar i { display: block; height: 100%; border-radius: 4px; }
+.mini-bar i.Liam { background: var(--liam); } .mini-bar i.Connor { background: var(--connor); } .mini-bar i.ink { background: var(--muted); }
+.mini-val { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 36px; text-align: right; }
+.kwcard.good h3 { color: var(--done); } .kwcard.slip h3 { color: var(--missed); }
+.kwcard.good .mini-bar i.ink { background: var(--done); } .kwcard.slip .mini-bar i.ink { background: var(--missed); }
+.kwhead { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 6px 0; border-top: 1px solid var(--line); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.kwhead .kw { font-weight: 600; min-width: 90px; font-size: 14.5px; }
+.kwn { min-width: 30px; text-align: right; }
+.kwgoals { margin: 0 0 8px; max-height: 240px; overflow: auto; }
+.slottable, .ytable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.slottable th, .ytable th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 4px 6px; }
+.slottable td, .ytable td { padding: 6px; border-top: 1px solid var(--line); }
+.slottable .slotname { white-space: nowrap; width: 1%; padding-right: 12px; }
+.stats details summary { cursor: pointer; }
+/* lists */
+.listbar { display: grid; gap: 8px; margin-bottom: 12px; }
+.listtools { gap: 6px; }
+.listtools .btn { font-size: 13px; padding: 4px 10px; }
+.chip.addchip { border-style: dashed; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -961,30 +1006,160 @@ function archQuotes() {
   const more = rows.length > S.arch.shown * 4 ? h('button', { class: 'btn', style: 'display:block;margin:16px auto', onclick: () => { S.arch.shown += 14; render(); } }, 'Show more') : null;
   return h('div', {}, h('div', { class: 'row', style: 'margin:6px 0 12px' }, h('span', { class: 'muted small', style: 'flex:1' }, rows.length + ' reflections'), shuffle), grid, more);
 }
+// ---------------------------------------------------------------- STATS: reflection, not a spreadsheet
+const STOP = new Set(('a an the to for and or of in on at with by from my your our his her their this that these those it its is be am are was were ' +
+  'i me we you he she they them us do does did done get got make made go going have has had some more less any all each every per ' +
+  'week weeks weekly day days daily time times one two three four five least most new also into about up out off over than then so just ' +
+  'again try start finish next last first will can could should would not no yes etc').split(' '));
+const gScore = gs => { const m = gs.filter(g => g.status); return m.length ? m.reduce((a, g) => a + (g.status === 'done' ? 1 : g.status === 'partial' ? .5 : 0), 0) / m.length : null; };
+const pct = v => v == null ? '–' : Math.round(v * 100) + '%';
+const shortSeason = s => `${String(s).slice(2)}/${String(s + 1).slice(2)}`;
+function wordsOf(t) {
+  return [...new Set(String(t).toLowerCase().replace(/[^a-z0-9äöüåéáíóú' ]+/g, ' ').split(/\s+/)
+    .map(w => w.replace(/^'+|'+$/g, '').replace(/'s$/, ''))
+    .map(w => w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)
+    .filter(w => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w)))];
+}
 function archStats() {
-  const seasons = [...new Set(IX.weeks.map(seasonStart))].sort((a, b) => b - a);
-  const bar = gs => {
-    const n = gs.length || 1, c = s => gs.filter(g => g.status === s).length, marked = gs.length - c('');
-    return { el: h('div', { class: 'bar' }, ['done', 'partial', 'missed', ''].map(s => h('div', { style: `width:${c(s) / n * 100}%;background:var(--${s || 'open'})`, title: `${STATUS_NAME[s]}: ${c(s)}` }))),
-      pct: marked ? Math.round(c('done') / marked * 100) : 0, marked, n: gs.length };
-  };
   const ppl = whoList();
-  const allG = S.data.Goals.filter(g => g.text && ppl.includes(g.person));
+  const G = S.data.Goals.filter(g => g.text && ppl.includes(g.person));
+  const marked = G.filter(g => g.status);
+  const wrap = h('div', { class: 'stats' });
+
+  // 1. one tile per person: this year, change vs last year, check-in streak, best year
+  wrap.append(h('div', { class: 'kpis ptiles' }, ppl.map(p => {
+    const mine = G.filter(g => g.person === p);
+    const inS = s => mine.filter(g => seasonStart(g.week) === s);
+    const lastW = [...new Set(mine.filter(g => g.status).map(g => g.week))].sort().pop();
+    const recent = lastW ? mine.filter(g => g.status && g.week > addDays(lastW, -84)) : [];
+    const now = recent.length >= 5 ? gScore(recent) : null, usual = gScore(mine);
+    const weeks = [...new Set(mine.filter(g => g.status).map(g => g.week))].sort().reverse();
+    let streak = 0;
+    if (weeks.length && (new Date(todayIso()) - new Date(weeks[0])) / 864e5 <= 16)
+      for (let i = 0; i < weeks.length; i++) { if (i === 0 || (new Date(weeks[i - 1]) - new Date(weeks[i])) / 864e5 <= 9) streak++; else break; }
+    const best = [...new Set(mine.map(g => seasonStart(g.week)))].map(s => ({ s, v: gScore(inS(s)), n: inS(s).filter(g => g.status).length }))
+      .filter(x => x.v != null && x.n >= 20).sort((a, b) => b.v - a.v)[0];
+    const delta = now != null && usual != null ? Math.round((now - usual) * 100) : null;
+    return h('div', { class: `card kpi ptile ${p}` },
+      h('div', { class: 'ptile-head' }, h('span', { class: 'pdot ' + p }), h('b', { class: 'pname' }, p)),
+      h('b', {}, now == null ? '–' : pct(now)),
+      h('span', {}, now == null ? 'not enough goals marked lately' : `done in the last 12 weeks (${recent.length} goals marked)`),
+      delta == null ? null : h('div', { class: 'delta ' + (delta >= 0 ? 'up' : 'down') }, delta === 0 ? `Right on your usual ${pct(usual)}` : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} points ${delta > 0 ? 'above' : 'below'} your usual ${pct(usual)}`),
+      h('div', { class: 'kpi-sub' }, streak > 1 ? `🔥 ${streak}-week check-in streak` : 'Mark last week to start a streak'),
+      best ? h('div', { class: 'kpi-sub' }, `Best year: ${shortSeason(best.s)} (${pct(best.v)})`) : null);
+  })));
+
+  // 2. momentum
+  wrap.append(h('div', { class: 'card' }, h('h3', {}, 'Momentum'),
+    h('p', { class: 'muted small' }, 'Goals done over the previous 12 weeks, week by week (partly done counts as half). Hover or tap for a date.'),
+    momentumChart(ppl)));
+
+  // 3. what gets done vs what slips, by keyword
+  const minN = ppl.length > 1 ? 6 : 4;
+  const kw = {};
+  for (const g of marked) for (const w of wordsOf(g.text)) (kw[w] = kw[w] || []).push(g);
+  const rows = Object.entries(kw).filter(([, gs]) => gs.length >= minN).map(([w, gs]) => ({ w, gs, v: gScore(gs) }));
+  const doneList = rows.filter(r => r.v >= .6).sort((a, b) => b.v - a.v || b.gs.length - a.gs.length).slice(0, 8);
+  const slipList = rows.filter(r => r.v <= .4).sort((a, b) => a.v - b.v || b.gs.length - a.gs.length).slice(0, 8);
+  const kwCol = (title, sub, list, cls) => h('div', { class: 'card kwcard ' + cls }, h('h3', {}, title), h('p', { class: 'muted small' }, sub),
+    list.length ? list.map(kwRow) : h('p', { class: 'muted small' }, 'Not enough marked goals yet.'));
+  wrap.append(h('div', { class: 'pair' },
+    kwCol('✓ Usually gets done', 'Words that show up in goals that mostly get done. Tap one to see the goals.', doneList, 'good'),
+    kwCol('↻ Tends to slip', 'Words in goals that often get missed: maybe make these smaller?', slipList, 'slip')));
+
+  // 4. by goal type
+  const oldCats = [...new Set(G.map(g => g.slot))].filter(s => s && !SLOTS.includes(s) && marked.filter(g => g.slot === s).length >= 15);
+  const slotName = s => ({ 1: 'Goal 1', 2: 'Goal 2', 3: 'Goal 3', A: 'Bonus A', B: 'Bonus B' })[s] || s;
+  const slotTable = list => h('table', { class: 'slottable' },
+    h('thead', {}, h('tr', {}, h('th', {}, ''), ppl.map(p => h('th', {}, h('span', { class: 'pdot ' + p }), ' ' + p)))),
+    h('tbody', {}, list.map(s => h('tr', {}, h('td', { class: 'slotname' }, slotName(s)),
+      ppl.map(p => { const gs = marked.filter(g => g.slot === s && g.person === p); const v = gScore(gs);
+        return h('td', { title: `${p} · ${slotName(s)}: ${pct(v)} done of ${gs.length} marked goals` },
+          gs.length ? h('div', { class: 'mini' }, h('span', { class: 'mini-bar' }, h('i', { class: p, style: `width:${v * 100}%` })), h('span', { class: 'mini-val' }, pct(v))) : h('span', { class: 'muted' }, '–')); })))));
+  wrap.append(h('div', { class: 'card' }, h('h3', {}, 'By goal type'), h('p', { class: 'muted small' }, 'Main goals 1–3 and bonus goals A–B'), slotTable(SLOTS),
+    oldCats.length ? h('details', { style: 'margin-top:8px' }, h('summary', { class: 'muted small' }, 'Categories from 2020–22'), slotTable(oldCats)) : null));
+
+  // 5. details, tucked away
+  const seasons = [...new Set(G.map(g => seasonStart(g.week)))].sort((a, b) => b - a);
+  wrap.append(h('details', { class: 'card' }, h('summary', {}, h('b', {}, 'Year by year')),
+    h('table', { class: 'ytable' }, h('thead', {}, h('tr', {}, h('th', {}, 'Nov–Oct'), ppl.map(p => h('th', {}, p)))),
+      h('tbody', {}, seasons.map(s => h('tr', {}, h('td', {}, shortSeason(s)),
+        ppl.map(p => { const gs = G.filter(g => g.person === p && seasonStart(g.week) === s); const m = gs.filter(g => g.status).length;
+          return h('td', {}, m ? `${pct(gScore(gs))} of ${m} marked` : gs.length ? `${gs.length} set, none marked` : '–'); })))))));
+  wrap.append(h('details', { class: 'card' }, h('summary', {}, h('b', {}, 'Goals you keep setting')),
+    h('div', { class: 'pair', style: 'margin-top:8px' }, ppl.map(p => {
+      const cnt = {}; G.filter(g => g.person === p).forEach(g => { const k = g.text.trim().toLowerCase().replace(/[.!?\s]+$/, ''); (cnt[k] = cnt[k] || []).push(g); });
+      const top = Object.entries(cnt).filter(([, gs]) => gs.length > 2).sort((a, b) => b[1].length - a[1].length).slice(0, 8);
+      return h('div', {}, h('span', { class: 'ptag ' + p }, p), top.length ? h('ul', { class: 'glist' }, top.map(([t, gs]) => h('li', {}, h('em', {}, gs.length + '×'),
+        h('span', {}, t, h('span', { class: 'muted small' }, gScore(gs) == null ? '' : ` · ${pct(gScore(gs))} done`))))) : h('p', { class: 'muted small' }, 'None yet'));
+    }))));
   const cr = S.data.Creative.filter(c => ppl.includes(c.person));
-  const kpis = h('div', { class: 'kpis' },
-    [[IX.weeks.length, 'weeks logged'], [allG.length, 'goals set'], [Math.round(allG.filter(g => g.status === 'done').length / (allG.filter(g => g.status).length || 1) * 100) + '%', 'of marked goals done'],
-      [cr.reduce((a, c) => a + photoList(c.photos).length, 0), 'photos'], [cr.filter(c => c.song || c.songLink).length, 'songs'], [cr.filter(c => c.fact).length, 'facts']]
-      .map(([v, l]) => h('div', { class: 'card kpi' }, h('b', {}, v), h('span', {}, l))));
-  const per = h('div', { class: 'card bars' }, h('h3', {}, 'Goals done, by year'), seasons.map(s => h('div', {}, h('div', { class: 'muted small', style: 'font-weight:600;margin-bottom:4px' }, seasonLabel(s)),
-    ppl.map(p => { const b = bar(S.data.Goals.filter(g => g.text && g.person === p && seasonStart(g.week) === s)); return b.n ? h('div', { class: 'barrow', style: 'margin-bottom:6px' }, h('div', { class: 'lab' }, h('span', { class: 'ptag ' + p }, p), h('span', { class: 'muted' }, b.marked ? `${b.pct}% of ${b.marked} marked done` : `${b.n} goals, none marked yet`)), b.el) : null; }))),
-    h('div', { class: 'legend' }, ['done', 'partial', 'missed', ''].map(s => h('span', {}, h('i', { style: `background:var(--${s || 'open'})` }), STATUS_NAME[s]))));
-  const repeats = ppl.map(p => {
-    const cnt = {}; S.data.Goals.filter(g => g.person === p && g.text).forEach(g => { const k = g.text.trim().toLowerCase().replace(/[.!\s]+$/, ''); cnt[k] = (cnt[k] || 0) + 1; });
-    const top = Object.entries(cnt).filter(([, n]) => n > 2).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    return h('div', { class: `card pcard ${p}` }, h('header', {}, h('h3', {}, p + "'s recurring goals")),
-      top.length ? h('ul', { class: 'glist' }, top.map(([t, n]) => h('li', {}, h('em', {}, n + '×'), h('span', {}, t)))) : h('div', { class: 'muted small' }, 'None yet'));
+  wrap.append(h('p', { class: 'muted small', style: 'text-align:center' }, `${IX.weeks.length} weeks · ${G.length} goals · ${marked.length} marked · ` +
+    `${cr.reduce((a, c) => a + photoList(c.photos).length, 0)} photos · ${cr.filter(c => c.song || c.songLink).length} songs · ${cr.filter(c => c.fact).length} facts`));
+  return wrap;
+}
+function kwRow(r) {
+  const list = h('ul', { class: 'glist kwgoals', hidden: true }, r.gs.slice().sort((a, b) => b.week.localeCompare(a.week)).map(g =>
+    h('li', { class: g.status }, h('i', {}, GLYPH[g.status] || '·'), h('span', {}, g.text, h('span', { class: 'muted small' }, ` · ${g.person} · ${fmt(g.week)}`)))));
+  return h('div', { class: 'kwrow' },
+    h('button', { class: 'kwhead', 'aria-expanded': 'false', onclick: e => { list.hidden = !list.hidden; e.currentTarget.setAttribute('aria-expanded', String(!list.hidden)); } },
+      h('span', { class: 'kw' }, r.w), h('span', { class: 'mini-bar' }, h('i', { class: 'ink', style: `width:${r.v * 100}%` })),
+      h('span', { class: 'mini-val' }, pct(r.v)), h('span', { class: 'muted small kwn' }, r.gs.length + ' ▾')), list);
+}
+function momentumChart(ppl) {
+  const box = h('div', { class: 'mchart' });
+  const marked = S.data.Goals.filter(g => g.text && g.status && ppl.includes(g.person));
+  const mw = [...new Set(marked.map(g => g.week))].sort();
+  const weeks = []; if (mw.length) for (let w = mw[0]; w <= mw[mw.length - 1]; w = addDays(w, 7)) weeks.push(w); // regular weekly grid
+  if (mw.length < 4) { box.append(h('p', { class: 'muted small' }, 'Not enough marked goals yet.')); return box; }
+  const series = ppl.map(p => {
+    const mine = marked.filter(g => g.person === p);
+    return { p, pts: weeks.map(w => { const from = addDays(w, -84); const gs = mine.filter(g => g.week > from && g.week <= w); return { w, v: gs.length >= 8 ? gScore(gs) : null, n: gs.length }; }) };
   });
-  return h('div', { style: 'display:grid;gap:12px;margin-top:8px' }, kpis, per, h('div', { class: 'pair' }, repeats));
+  const draw = () => drawMomentum(box, series, weeks);
+  requestAnimationFrame(draw);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => box.isConnected && draw(), 200); });
+  return box;
+}
+function drawMomentum(box, series, weeks) {
+  const W = Math.max(280, box.clientWidth || 600), H = 200, L = 36, R = 60, T = 10, B = 24;
+  const t0 = +new Date(weeks[0]), t1 = +new Date(weeks[weeks.length - 1]);
+  const x = w => L + ((+new Date(w) - t0) / (t1 - t0 || 1)) * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Share of goals done over the previous 12 weeks, over time' });
+  [0, .5, 1].forEach(v => { svg.append(el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' })); svg.append(el('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, Math.round(v * 100) + '%')); });
+  const y0 = +weeks[0].slice(0, 4), y1 = +weeks[weeks.length - 1].slice(0, 4), step = W < 420 && y1 - y0 > 4 ? 2 : 1;
+  for (let yr = y0 + 1; yr <= y1; yr += step) { const xx = x(yr + '-01-01'); svg.append(el('text', { x: xx, y: H - 6, 'text-anchor': 'middle', class: 'axis' }, yr)); svg.append(el('line', { x1: xx, x2: xx, y1: H - B, y2: H - B + 4, class: 'tick' })); }
+  const labels = [];
+  series.forEach(s => {
+    let d = '', pen = false;
+    s.pts.forEach(pt => { if (pt.v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(pt.w).toFixed(1) + ' ' + y(pt.v).toFixed(1); pen = true; });
+    svg.append(el('path', { d, class: 'mline ' + s.p }));
+    const last = [...s.pts].reverse().find(pt => pt.v != null);
+    if (last) labels.push({ p: s.p, y: y(last.v), v: last.v });
+  });
+  if (labels.length === 2 && Math.abs(labels[0].y - labels[1].y) < 16) { const mid = (labels[0].y + labels[1].y) / 2; labels.sort((a, b) => a.y - b.y); labels[0].y = mid - 8; labels[1].y = mid + 8; }
+  labels.forEach(l => svg.append(el('text', { x: W - R + 6, y: l.y + 4, class: 'mlabel' }, `${l.p} ${pct(l.v)}`)));
+  const cross = el('line', { y1: T, y2: H - B, class: 'cross', visibility: 'hidden' }); svg.append(cross);
+  const dots = series.map(s => { const c = el('circle', { r: 4, class: 'mdot ' + s.p, visibility: 'hidden' }); svg.append(c); return c; });
+  const hit = el('rect', { x: L, y: 0, width: W - L - R, height: H, fill: 'transparent' }); svg.append(hit);
+  const tip = h('div', { class: 'mtip', hidden: true });
+  const move = ev => {
+    const r = svg.getBoundingClientRect(); const px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * (W / r.width);
+    let i = 0, best = 1e9; weeks.forEach((w, k) => { const dd = Math.abs(x(w) - px); if (dd < best) { best = dd; i = k; } });
+    const w = weeks[i]; cross.setAttribute('x1', x(w)); cross.setAttribute('x2', x(w)); cross.setAttribute('visibility', 'visible');
+    tip.replaceChildren(h('b', {}, fmt(w)), ...series.map((s, k) => {
+      const v = s.pts[i].v;
+      if (v == null) dots[k].setAttribute('visibility', 'hidden'); else { dots[k].setAttribute('cx', x(w)); dots[k].setAttribute('cy', y(v)); dots[k].setAttribute('visibility', 'visible'); }
+      return h('div', {}, h('span', { class: 'pdot ' + s.p }), ` ${s.p}: ${v == null ? 'not enough marked' : pct(v) + ' of ' + s.pts[i].n}`); }));
+    tip.hidden = false; tip.style.left = Math.min(r.width - 170, Math.max(0, x(w) * r.width / W - 85)) + 'px';
+  };
+  const leave = () => { cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); tip.hidden = true; };
+  hit.addEventListener('mousemove', move); hit.addEventListener('touchstart', move, { passive: true }); hit.addEventListener('touchmove', move, { passive: true });
+  hit.addEventListener('mouseleave', leave); hit.addEventListener('touchend', () => setTimeout(leave, 1500));
+  box.replaceChildren(svg, tip,
+    series.length > 1 ? h('div', { class: 'legend' }, series.map(s => h('span', {}, h('i', { class: 'lgline ' + s.p }), s.p))) : null);
 }
 
 // ---------------------------------------------------------------- YEAR REVIEW
@@ -994,14 +1169,19 @@ const CAT_GROUPS = [[/picture|photo/i, 'Best photo'], [/read|book/i, 'Best read'
 const catGroup = c => (CAT_GROUPS.find(([re]) => re.test(c)) || [null, c])[1];
 function viewYear() {
   const now = new Date(); const defYear = now.getMonth() >= 10 ? now.getFullYear() : now.getFullYear() - 1;
-  const years = [...new Set([defYear, ...S.data.Annual.map(a => +a.year).filter(Boolean)])].sort((a, b) => b - a);
+  const have = S.data.Annual.map(a => +a.year).filter(Boolean);
+  const first = Math.min(defYear, ...have), last = Math.max(defYear, ...have);
+  const years = []; for (let y = last; y >= first; y--) years.push(y); // every year, so a missed review can be filled in later
   if (!S.year) S.year = defYear;
   const head = h('div', {},
     h('div', { class: 'seg' }, [['year', 'By year'], ['compare', 'Compare across years']].map(([k, l]) => h('button', { class: S.yearMode === k ? 'on' : '', onclick: () => { S.yearMode = k; render(); } }, l))));
   if (S.yearMode === 'compare') return h('div', {}, head, yearCompare());
   const rows = S.data.Annual.filter(a => +a.year === S.year);
   let cats = [...new Set(rows.map(a => a.category))];
-  if (!cats.length) cats = ANNUAL_TEMPLATE.slice();
+  if (!cats.length) { // empty year: start from the most recent year's questions before it
+    const prevY = Math.max(...S.data.Annual.filter(a => +a.year < S.year && a.text).map(a => +a.year), 0);
+    cats = prevY ? [...new Set(S.data.Annual.filter(a => +a.year === prevY).map(a => a.category))] : ANNUAL_TEMPLATE.slice();
+  }
   (S.extraCats[S.year] || []).forEach(c => { if (!cats.includes(c)) cats.push(c); });
   const addIn = h('input', { type: 'text', placeholder: 'Add a question for this year…' });
   return h('div', {}, head,
@@ -1062,14 +1242,51 @@ function yearCompare() {
 }
 
 // ---------------------------------------------------------------- LISTS
+function listNames() {
+  const base = [...new Set(S.data.Lists.filter(l => !l.isList).map(l => l.list))].filter(Boolean);
+  const defs = S.data.Lists.filter(l => l.isList && l.text);
+  let names = [...new Set([...base, ...defs.map(d => d.text)])];
+  const pos = n => { const d = defs.find(x => x.text === n); return d && d.order !== '' && d.order != null ? +d.order : base.indexOf(n); };
+  names = names.map((n, i) => ({ n, k: pos(n), i })).sort((a, b) => a.k - b.k || a.i - b.i).map(x => x.n);
+  return names.length ? names : DEFAULT_LISTS.slice();
+}
+const listDef = name => S.data.Lists.find(l => l.isList && l.text === name);
+const newListDef = (name, order) => ({ id: `list-${slug(name)}-${Date.now().toString(36)}`, isList: true, list: name, text: name, person: '', order, done: false, category: '', source: 'app' });
 function viewLists() {
-  const names = [...new Set([...DEFAULT_LISTS, ...S.data.Lists.map(l => l.list)])];
-  if (!names.includes(S.list)) names.push(S.list);
-  const newIn = h('input', { type: 'text', placeholder: 'New list name…', style: 'max-width:220px' });
-  return h('div', {},
-    h('div', { class: 'chips', style: 'margin-bottom:12px' }, names.map(n => h('button', { class: 'chip' + (n === S.list ? ' on' : ''), onclick: () => { S.list = n; render(); } }, n))),
-    h('div', { class: 'pair' }, order().map(p => listColumn(S.list, p))),
-    h('div', { class: 'row', style: 'margin-top:16px' }, newIn, h('button', { class: 'btn', onclick: () => { const v = newIn.value.trim(); if (v) { S.list = v; render(); } } }, 'Create list')));
+  const names = listNames();
+  if (!names.includes(S.list)) S.list = names[0];
+  const bar = h('div', { class: 'listbar' });
+  const close = () => { S.listMode = null; render(); };
+  if (S.listMode === 'rename' || S.listMode === 'new') {
+    const renaming = S.listMode === 'rename';
+    const inp = h('input', { type: 'text', value: renaming ? S.list : '', placeholder: renaming ? 'List name' : 'Name of the new list…' });
+    const go = () => {
+      const v = inp.value.trim(); const old = S.list;
+      if (!v || (renaming && v === old)) return close();
+      if (names.includes(v)) { if (renaming) { toast('There is already a list called ' + v); return; } S.list = v; return close(); }
+      if (renaming) {
+        S.data.Lists.filter(l => !l.isList && l.list === old).forEach(l => save('Lists', Object.assign({}, l, { list: v }), 0));
+        const d = listDef(old);
+        save('Lists', d ? Object.assign({}, d, { text: v, list: v }) : newListDef(v, names.indexOf(old)), 0);
+        toast('Renamed to ' + v);
+      } else save('Lists', newListDef(v, names.length), 0);
+      S.list = v; close();
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') close(); });
+    bar.append(h('div', { class: 'row' }, inp, h('button', { class: 'btn primary', onclick: go }, renaming ? 'Save' : 'Create'), h('button', { class: 'btn ghost', onclick: close }, 'Cancel')));
+    setTimeout(() => { inp.focus(); inp.select(); }, 0);
+  } else {
+    const del = h('button', { class: 'btn ghost del', onclick: () => {
+      if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = `Delete “${S.list}” and all its items?`; setTimeout(() => { del.classList.remove('armed'); del.textContent = '🗑 Delete list'; }, 4000); return; }
+      const old = S.list;
+      S.data.Lists.filter(l => (l.isList && l.text === old) || (!l.isList && l.list === old)).forEach(l => removeRow('Lists', l.id));
+      S.list = null; render(); toast('Deleted ' + old);
+    } }, '🗑 Delete list');
+    bar.append(h('div', { class: 'chips' }, names.map(n => h('button', { class: 'chip' + (n === S.list ? ' on' : ''), onclick: () => { S.list = n; render(); } }, n)),
+      h('button', { class: 'chip addchip', onclick: () => { S.listMode = 'new'; render(); } }, '+ New list')),
+      h('div', { class: 'row listtools' }, h('button', { class: 'btn ghost', onclick: () => { S.listMode = 'rename'; render(); } }, '✎ Rename'), del));
+  }
+  return h('div', {}, bar, h('div', { class: 'pair' }, order().map(p => listColumn(S.list, p))));
 }
 function listColumn(list, p) {
   const items = S.data.Lists.filter(l => l.list === list && l.person === p);
